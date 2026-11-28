@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1d4f">
+<title>AMPER — магазин энергетиков Red Bull и Monster</title>
+<script>
+  try { var t = localStorage.getItem("amper-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  window.imgFallback = function (img) { var n = Number(img.dataset.try || 0), ext = ["png", "webp"]; if (n < ext.length) { img.dataset.try = n + 1; img.src = img.src.replace(/\.\w+$/, "." + ext[n]); } else { img.remove(); } };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Roboto+Condensed:ital,wght@0,700;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   AMPER — магазин энергетиков Red Bull и Monster
+   Структура: 1 токены и темы · 2 база · 3 компоненты · 4 страницы · 5 адаптив
+   Именование: БЭМ (блок__элемент--модификатор)
+   ========================================================================== */
+
+/* ---------- 1. Токены и темы ---------- */
+:root {
+  --bg: #0e1d4f;
+  --bg-deep: #091339;
+  --surface: #15275f;
+  --surface-2: #1d3377;
+  --line: #34499a;
+  --text: #ffffff;
+  --muted: #aab6dc;
+  --ink: #050b22;
+  --on-accent: #0a1433;
+  --field: #071029;
+  --header-bg: rgba(14, 29, 79, .9);
+
+  --accent: #ffc906;
+  --accent-hover: #ffd84a;
+  --accent-ink: #ffc906;
+  --red: #db0a40;
+  --ok: #4fcf8a;
+  --error: #ff7a8e;
+
+  /* уровни заряда: --r цвет заливки, --r-ink цвет текста */
+  --silver: #c3cad9;
+  --lite: #3dd6c6;
+  --mid: #ffc72c;
+  --strong: #ff8a2b;
+  --extreme: #ff3b5c;
+
+  --font-display: "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Onest", "Segoe UI", Arial, sans-serif;
+
+  --wrap: 1200px;
+  --gap: clamp(16px, 2vw, 28px);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f6f8fd;
+  --bg-deep: #e8edf9;
+  --surface: #ffffff;
+  --surface-2: #eef2fb;
+  --line: #d3daee;
+  --text: #0a1433;
+  --muted: #4a5780;
+  --field: #ffffff;
+  --header-bg: rgba(246, 248, 253, .9);
+  --accent-ink: #a67400;
+  --ok: #12874a;
+  --error: #c62828;
+  color-scheme: light;
+}
+
+/* ---------- 2. База ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; line-height: 1.05; letter-spacing: .01em; }
+p { margin: 0 0 1em; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+.icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.wrap { width: min(100% - 2 * var(--gap), var(--wrap)); margin-inline: auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.section { padding-block: clamp(56px, 8vw, 104px); }
+/* тёмная/светлая полоса со срезанными по диагонали краями */
+.section--deep { position: relative; isolation: isolate; padding-block: calc(clamp(56px, 8vw, 104px) + 32px); }
+.section--deep::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bg-deep); clip-path: polygon(0 0, 100% 32px, 100% 100%, 0 calc(100% - 32px)); transition: background .3s; }
+.section__head { max-width: 640px; margin-bottom: clamp(28px, 4vw, 48px); }
+.section__title { font-size: clamp(2rem, 4.4vw, 3.3rem); }
+.section__lead { margin: 14px 0 0; color: var(--muted); }
+
+/* цвет уровня заряда задаётся одним классом и читается всеми компонентами через --r */
+.level--lite { --r: var(--lite); --r-ink: #3dd6c6; }
+.level--mid { --r: var(--mid); --r-ink: #ffc72c; }
+.level--strong { --r: var(--strong); --r-ink: #ff8a2b; }
+.level--extreme { --r: var(--extreme); --r-ink: #ff5775; }
+[data-theme="light"] .level--lite { --r-ink: #0b7a6f; }
+[data-theme="light"] .level--mid { --r-ink: #8f6200; }
+[data-theme="light"] .level--strong { --r-ink: #b53f00; }
+[data-theme="light"] .level--extreme { --r-ink: #b0105a; }
+
+/* ---------- 3. Компоненты ---------- */
+
+/* кнопки: форма-параллелограмм рисуется псевдоэлементом, текст остаётся ровным */
+.button { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 32px; border: 0; background: none; color: var(--on-accent); font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 1rem; letter-spacing: .05em; line-height: 1.1; transition: color .2s, transform .2s var(--ease); }
+.button::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); border: 2px solid var(--accent); transform: skewX(-12deg); transition: background .2s, border-color .2s; }
+.button:hover { color: #fff; }
+.button:hover::before { background: var(--red); border-color: var(--red); }
+.button:active { transform: translateY(1px); }
+.button--ghost { color: var(--text); }
+.button--ghost::before { background: transparent; border-color: var(--text); }
+.button--ghost:hover { color: var(--bg); }
+.button--ghost:hover::before { background: var(--text); border-color: var(--text); }
+.button--small { padding: 10px 22px; font-size: .9rem; }
+.button--block { display: flex; width: 100%; }
+
+/* шапка */
+.header { position: sticky; top: 0; z-index: 50; background: var(--header-bg); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.header::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 168px; height: 3px; background: linear-gradient(90deg, var(--red) 0 45%, var(--silver) 45% 62%, var(--accent) 62%); }
+.header__inner { display: flex; align-items: center; gap: 28px; min-height: 72px; }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 1.7rem; letter-spacing: .03em; line-height: 1; }
+.logo__can { width: 100px; height: auto; object-fit: contain; flex: none; }
+.nav { margin-inline: auto; }
+.nav__list { display: flex; gap: 6px; }
+.nav__link { display: block; padding: 8px 14px; color: var(--muted); font-family: var(--font-display); font-weight: 700; font-style: italic; text-transform: uppercase; font-size: 1rem; letter-spacing: .05em; transition: color .2s; }
+.nav__link:hover { color: var(--text); }
+.nav__link[aria-current="page"] { color: var(--text); box-shadow: inset 0 -3px 0 var(--accent); }
+.header__tools { display: flex; align-items: center; gap: 10px; }
+.icon-button { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--muted); transition: color .2s, border-color .2s; }
+.icon-button:hover { color: var(--text); border-color: var(--muted); }
+.theme-toggle .i-moon { display: none; }
+[data-theme="light"] .theme-toggle .i-sun { display: none; }
+[data-theme="light"] .theme-toggle .i-moon { display: block; }
+.burger { display: none; }
+
+/* хлебные крошки */
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 28px; color: var(--muted); font-size: .88rem; }
+.breadcrumbs a:hover { color: var(--text); }
+.breadcrumbs li + li::before { content: "/"; margin-right: 8px; color: var(--line); }
+
+/* метка уровня */
+.tag { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 8px; border-radius: 3px; background: color-mix(in srgb, var(--r, var(--muted)) 16%, transparent); color: var(--r-ink, var(--muted)); font-size: .82rem; font-weight: 600; }
+.tag::before { content: ""; width: 8px; height: 8px; background: var(--r, var(--muted)); border-radius: 50%; }
+
+/* слот под изображение: пока файла нет, видна банка в цвете уровня */
+.media { position: relative; overflow: hidden; background:
+    radial-gradient(90% 80% at 50% 105%, color-mix(in srgb, var(--r, var(--muted)) 36%, transparent), transparent 70%),
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--text) 4%, transparent) 14px 15px),
+    var(--surface-2); }
+.media__can { position: absolute; left: 50%; bottom: 7%; width: 30%; height: auto; transform: translateX(-50%); color: var(--r, var(--muted)); filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .3)); }
+.media__glyph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--r, var(--muted)); }
+.media__glyph .icon { width: 22%; height: auto; stroke-width: 1.2; }
+.media__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6%; background: var(--surface-2); }
+.media__img--cover { object-fit: cover; padding: 0; }
+
+/* шкала заряда: четыре деления */
+.meter { display: flex; gap: 4px; width: 84px; }
+.meter i { flex: 1; height: 7px; border-radius: 2px; background: var(--line); }
+.meter i.on { background: var(--r); transform-origin: left; animation: fill .7s var(--ease) both; }
+.meter i:nth-child(2) { animation-delay: .08s; }
+.meter i:nth-child(3) { animation-delay: .16s; }
+.meter i:nth-child(4) { animation-delay: .24s; }
+@keyframes fill { from { transform: scaleX(0); } }
+
+/* карточка товара */
+.card { position: relative; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; }
+.card:hover { transform: translateY(-4px); border-color: var(--r); box-shadow: 0 18px 36px -22px var(--r); }
+.card__media { aspect-ratio: 4 / 3; }
+.card__tag { position: absolute; left: 12px; top: 12px; z-index: 1; background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.card__body { display: flex; flex-direction: column; flex: 1; padding: 18px 20px 20px; }
+.card__title { font-size: 1.3rem; line-height: 1.1; }
+.card__hero { margin: 6px 0 12px; color: var(--muted); font-size: .92rem; }
+.card__level { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: .85rem; }
+.card__foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 18px; }
+.price { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 1.6rem; white-space: nowrap; }
+.grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+/* поля форм: место под ошибку занято всегда, чтобы форма не прыгала */
+.field { display: grid; gap: 6px; margin-bottom: 4px; }
+.field:not(:has(.field__error)) { margin-bottom: 18px; }
+.field__label { font-size: .88rem; font-weight: 500; color: var(--muted); }
+.field__input, .field__select, .field__textarea { width: 100%; padding: 12px 14px; background: var(--field); border: 1px solid var(--line); border-radius: 4px; transition: border-color .2s, box-shadow .2s; }
+.field__input::placeholder, .field__textarea::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.field__input:focus, .field__select:focus, .field__textarea:focus { outline: none; border-color: var(--accent-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+.field__textarea { resize: vertical; min-height: 100px; }
+.field__error { display: block; min-height: 1.4em; color: var(--error); font-size: .84rem; line-height: 1.4; }
+.field--invalid .field__input, .field--invalid .field__select, .field--invalid .field__textarea { border-color: var(--error); }
+.check { display: flex; align-items: flex-start; gap: 10px; font-size: .92rem; color: var(--muted); }
+.check input { margin-top: 4px; accent-color: var(--accent); width: 17px; height: 17px; }
+.check.field--invalid { color: var(--error); }
+form .button--block { margin-top: 14px; }
+
+/* аккордеон */
+.accordion__item { border-bottom: 1px solid var(--line); }
+.accordion__item:first-child { border-top: 1px solid var(--line); }
+.accordion__button { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 22px 0; background: none; border: 0; text-align: left; font-weight: 600; font-style: normal; text-transform: none; font-size: 1.08rem; }
+.accordion__button .icon { transition: transform .3s var(--ease); color: var(--accent-ink); }
+.accordion__button[aria-expanded="true"] .icon { transform: rotate(45deg); }
+.accordion__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+.accordion__panel > div { overflow: hidden; min-height: 0; }
+.accordion__panel { visibility: hidden; transition: grid-template-rows .35s var(--ease), visibility 0s .35s; }
+.accordion__item.is-open .accordion__panel { visibility: visible; transition-delay: 0s; }
+.accordion__panel p { margin: 0 0 22px; max-width: 62ch; color: var(--muted); }
+.accordion__item.is-open .accordion__panel { grid-template-rows: 1fr; }
+.accordion__item:has(.accordion__button[aria-expanded="true"]) .accordion__panel { grid-template-rows: 1fr; }
+.accordion__item h3 { margin: 0; }
+.accordion__button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 4px; }
+
+/* подвал: всегда тёмный, со своими переменными */
+.footer { --text: #eef1fb; --muted: #a9b4d8; --line: #26325f; --on-accent: #0a1433; background: var(--ink); color: var(--text); border-top: 4px solid var(--red); padding-block: 56px 28px; }
+.footer__grid { display: grid; gap: 40px; grid-template-columns: 1.3fr .8fr 1.4fr; }
+.footer__text { max-width: 36ch; margin: 16px 0 0; color: var(--muted); font-size: .95rem; }
+.footer__title { margin-bottom: 16px; font-size: 1.15rem; }
+.footer__list { display: grid; gap: 10px; color: var(--muted); font-size: .95rem; }
+.footer__list a:hover { color: var(--accent); }
+.info { display: grid; gap: 12px; font-size: .95rem; }
+.info li { display: flex; align-items: flex-start; gap: 12px; }
+.info strong { font-weight: 600; color: var(--text); }
+.info a { color: var(--accent); }
+.info a:hover { text-decoration: underline; }
+.sticker { display: grid; place-items: center; flex: none; width: 34px; height: 34px; background: var(--accent); color: #0a1433; border-radius: 6px; transform: rotate(-6deg); transition: transform .25s var(--ease); }
+.sticker .icon { width: 18px; height: 18px; stroke-width: 2; }
+.info li:hover .sticker { transform: rotate(4deg) scale(1.08); }
+.socials { margin-top: 18px; }
+.socials__label { margin: 0 0 8px; color: var(--muted); font-size: .9rem; }
+.socials__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.socials__link { padding: 8px 16px; border: 1px solid var(--line); border-radius: 4px; font-size: .92rem; transition: border-color .2s, color .2s; }
+.socials__link:hover { border-color: var(--accent); color: var(--accent); }
+.footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+.footer__note { max-width: 62ch; }
+
+/* кнопка «Наверх»: внутри банка */
+.to-top { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: grid; place-items: center; width: 56px; height: 56px; background: var(--accent); border: 0; border-radius: 6px; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s var(--ease), background .2s; }
+.to-top.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+.to-top__can { width: 22px; height: 34px; color: #0a1433; transition: transform .3s var(--ease); }
+.to-top:hover { background: var(--red); }
+.to-top:hover .to-top__can { color: #fff; animation: can-hop .6s var(--ease); }
+@keyframes can-hop { 40% { transform: translateY(-8px) rotate(-8deg); } 100% { transform: none; } }
+
+/* виджет-чат */
+.chat-fab { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 41; display: grid; place-items: center; width: 56px; height: 56px; background: var(--red); color: #fff; border: 0; border-radius: 50%; box-shadow: 0 10px 24px -8px var(--red); }
+.chat-fab::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--red); animation: ring 2.4s ease-out infinite; }
+.chat-fab[aria-expanded="true"]::after { animation: none; opacity: 0; }
+.chat-fab .icon { width: 26px; height: 26px; }
+@keyframes ring { from { transform: scale(1); opacity: .8; } to { transform: scale(1.6); opacity: 0; } }
+.chat { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 42; display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(520px, calc(100vh - 120px)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); overflow: hidden; animation: chat-in .3s var(--ease); }
+.chat[hidden] { display: none; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+.chat__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--ink); color: #fff; border-bottom: 3px solid var(--red); }
+.chat__avatar { display: grid; place-items: center; flex: none; width: 56px; height: 38px; background: var(--ink); border: 1px solid #26325f; border-radius: 6px; }
+.chat__avatar img { width: 46px; height: auto; }
+.chat__head strong { display: block; font-family: var(--font-display); font-style: italic; text-transform: uppercase; letter-spacing: .04em; line-height: 1.1; }
+.chat__head small { color: #a9b4d8; }
+.chat__head .icon-button { margin-left: auto; width: 34px; height: 34px; border-color: #26325f; color: #a9b4d8; }
+.chat__log { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; overflow-y: auto; }
+.chat__msg { max-width: 86%; padding: 10px 14px; border-radius: 12px; font-size: .94rem; line-height: 1.45; animation: msg-in .25s var(--ease); }
+.chat__msg a { text-decoration: underline; color: inherit; font-weight: 600; }
+.chat__msg--bot { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 3px; }
+.chat__msg--user { align-self: flex-end; background: var(--accent); color: #0a1433; border-bottom-right-radius: 3px; }
+.chat__typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; background: var(--surface-2); border-radius: 12px; }
+.chat__typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1s infinite; }
+.chat__typing i:nth-child(2) { animation-delay: .15s; }
+.chat__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes blink { 50% { opacity: .25; } }
+.chat__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; }
+.chat__chip { padding: 6px 12px; background: transparent; border: 1px solid var(--line); border-radius: 999px; font-size: .84rem; color: var(--muted); transition: all .2s; }
+.chat__chip:hover { border-color: var(--accent); color: var(--text); }
+.chat__form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.chat__form .field__input { padding: 10px 12px; }
+.chat__send { display: grid; place-items: center; width: 42px; flex: none; background: var(--accent); color: #0a1433; border: 0; border-radius: 4px; }
+.chat__send:hover { background: var(--red); color: #fff; }
+
+/* диалоги: поиск и «Заявка отправлена» */
+.dialog { width: min(92vw, 560px); padding: 0; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: 8px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+.dialog::backdrop { background: rgba(5, 11, 34, .65); backdrop-filter: blur(4px); }
+.dialog[open] { animation: dialog-in .3s var(--ease); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.dialog__body { padding: 32px; }
+.dialog__title { font-size: 1.8rem; }
+.dialog__mark { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 18px; background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); border-radius: 50%; }
+.dialog__mark .icon { width: 28px; height: 28px; stroke-width: 2.2; }
+.dialog__summary { margin: 18px 0 24px; padding: 16px 18px; background: var(--bg); border-radius: 4px; color: var(--muted); font-size: .95rem; }
+.dialog__summary strong { color: var(--text); }
+.dialog--search { width: min(92vw, 640px); margin-top: 12vh; }
+.search__bar { display: flex; align-items: center; gap: 12px; padding: 16px 22px; border-bottom: 1px solid var(--line); }
+.search__input { flex: 1; background: none; border: 0; font-size: 1.05rem; outline: none; }
+.search__results { max-height: 52vh; overflow: auto; padding: 8px; }
+.search__group { margin: 10px 14px 4px; color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.search__result { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 14px; border-radius: 4px; }
+.search__result:hover, .search__result:focus-visible { background: var(--surface-2); }
+.search__result small { display: block; color: var(--muted); }
+.search__empty { padding: 22px; color: var(--muted); }
+
+/* ---------- 4. Страницы ---------- */
+
+/* главная: диагональные плашки и крупный заголовок */
+.hero { position: relative; isolation: isolate; overflow: hidden; padding-block: clamp(56px, 8vw, 120px) clamp(72px, 9vw, 130px); background: linear-gradient(120deg, var(--bg) 55%, var(--surface) 55%); }
+.hero::before, .hero::after { content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; transform: skewX(-18deg); animation: slash 1s var(--ease) both; }
+.hero::before { right: 14%; width: 9%; background: var(--red); box-shadow: -2.2vw 0 0 0 var(--silver); }
+.hero::after { right: 6%; width: 4%; background: var(--accent); animation-delay: .15s; }
+@keyframes slash { from { transform: translateX(120%) skewX(-18deg); opacity: 0; } }
+.hero__mark { position: absolute; z-index: -1; right: 3%; bottom: -7%; font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: clamp(5rem, 15vw, 14rem); line-height: .9; color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--text) 16%, transparent); text-transform: uppercase; user-select: none; pointer-events: none; }
+.hero__content { max-width: 720px; }
+.hero__title { font-size: clamp(2.8rem, 7.4vw, 6rem); line-height: .98; }
+.hero__title span { display: block; animation: rise .8s var(--ease) both; }
+.hero__title span:nth-child(2) { animation-delay: .12s; }
+.hero__title span:nth-child(3) { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+.hero__text { max-width: 50ch; margin: 24px 0 32px; color: var(--muted); font-size: 1.12rem; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero__facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 40px; color: var(--muted); font-size: .92rem; }
+.hero__facts li { display: flex; align-items: center; gap: 8px; }
+.hero__facts .icon { color: var(--accent-ink); }
+
+/* шкала уровней */
+.level-scale { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--surface); }
+.level-scale__item { padding: 24px; border-left: 1px solid var(--line); box-shadow: inset 0 5px 0 var(--r); }
+.level-scale__item:first-child { border-left: 0; }
+.level-scale__name { margin-bottom: 8px; color: var(--r-ink); font-size: 1.5rem; }
+.level-scale__mg { margin: 0 0 10px; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.level-scale__text { margin: 0; color: var(--muted); font-size: .92rem; }
+
+.row-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: clamp(24px, 4vw, 40px); }
+.row-head .section__head { margin: 0; }
+
+/* категории */
+.categories { display: grid; gap: var(--gap); grid-template-columns: repeat(4, 1fr); }
+.category { display: flex; flex-direction: column; gap: 36px; min-height: 210px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; transition: background .25s, border-color .25s, color .25s; }
+.category:hover { background: var(--accent); border-color: var(--accent); color: #0a1433; }
+.category .icon { width: 44px; height: 44px; color: var(--accent-ink); stroke-width: 1.4; transition: color .25s; }
+.category:hover .icon, .category:hover .category__count { color: #0a1433; }
+.category__name { margin-top: auto; font-size: 1.6rem; }
+.category__count { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+
+/* шаги: нумерация оправдана, это последовательность */
+.steps { display: grid; gap: var(--gap); grid-template-columns: repeat(3, 1fr); counter-reset: step; }
+.steps__item { position: relative; padding: 28px 0 0; border-top: 2px solid var(--line); counter-increment: step; }
+.steps__item::before { content: counter(step); position: absolute; top: -19px; left: 0; display: grid; place-items: center; width: 36px; height: 36px; background: var(--accent); color: #0a1433; transform: skewX(-12deg); font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; }
+.steps__item h3 { margin-bottom: 10px; font-size: 1.5rem; }
+.steps__item p { margin: 0; color: var(--muted); max-width: 36ch; }
+
+/* отзывы: карточки одной высоты */
+.reviews { display: grid; gap: var(--gap); grid-template-columns: repeat(3, 1fr); align-items: stretch; }
+.review { display: flex; flex-direction: column; margin: 0; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--r); border-radius: 6px; }
+.review__text { flex: 1; margin: 0 0 24px; font-size: 1rem; }
+.review__author { display: flex; align-items: center; gap: 12px; margin: 0; font-size: .9rem; color: var(--muted); }
+.review__avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--r) 22%, var(--surface-2)); color: var(--r-ink); font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; }
+.review__author strong { display: block; color: var(--text); font-weight: 600; }
+
+.split { display: grid; gap: clamp(32px, 6vw, 88px); grid-template-columns: .8fr 1.2fr; align-items: start; }
+
+/* каталог */
+.page-title { padding-block: 22px 8px; }
+.page-title h1 { font-size: clamp(2.6rem, 5.4vw, 4rem); }
+.page-title p { margin: 12px 0 0; color: var(--muted); }
+.catalog { display: grid; gap: clamp(20px, 3vw, 40px); grid-template-columns: 270px 1fr; padding-block: 32px 96px; align-items: start; }
+.filters { position: sticky; top: 96px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.filters__group { margin: 0 0 24px; padding: 0; border: 0; }
+.filters__legend { margin-bottom: 12px; padding: 0; font-family: var(--font-display); font-style: italic; text-transform: uppercase; font-size: 1.05rem; font-weight: 800; letter-spacing: .03em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 3px; font-size: .88rem; color: var(--muted); transition: all .2s; }
+.chip span::before { content: ""; width: 8px; height: 8px; background: var(--r, var(--muted)); border-radius: 50%; }
+.chip:hover span { color: var(--text); border-color: var(--muted); }
+.chip input:checked + span { color: var(--text); border-color: var(--r, var(--accent)); background: color-mix(in srgb, var(--r, var(--accent)) 18%, var(--surface)); }
+.chip input:focus-visible + span { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.range { width: 100%; accent-color: var(--red); }
+.range__value { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: .85rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
+.toolbar__search { position: relative; flex: 1 1 240px; }
+.toolbar__search .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.toolbar__search .field__input { padding-left: 42px; }
+.toolbar__count { color: var(--muted); font-size: .92rem; margin-left: auto; }
+.empty { padding: 56px 24px; text-align: center; border: 1px dashed var(--muted); border-radius: 6px; color: var(--muted); }
+.empty h2 { margin-bottom: 8px; color: var(--text); font-size: 1.5rem; }
+.filters__toggle { display: none; }
+.card[hidden] { display: none; }
+
+/* карточка напитка */
+.product { display: grid; gap: clamp(28px, 5vw, 64px); grid-template-columns: 1.05fr .95fr; padding-block: 28px 72px; align-items: start; }
+.product__gallery { position: sticky; top: 96px; }
+.product__main { aspect-ratio: 5 / 4; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 30px 70px -40px var(--r); }
+.product__title { margin: 16px 0 6px; font-size: clamp(2.4rem, 4.8vw, 3.8rem); }
+.product__hero { margin: 0 0 20px; color: var(--muted); }
+.product__desc { color: var(--muted); max-width: 56ch; }
+.options { margin: 28px 0; padding: 0; border: 0; }
+.options__legend { margin-bottom: 12px; padding: 0; font-family: var(--font-display); font-style: italic; text-transform: uppercase; font-size: 1.1rem; font-weight: 800; letter-spacing: .03em; }
+.option { position: relative; display: block; margin-bottom: 10px; }
+.option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.option__box { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; transition: border-color .2s, background .2s; }
+.option__name { font-weight: 600; }
+.option__note { display: block; color: var(--muted); font-size: .86rem; }
+.option__price { white-space: nowrap; color: var(--muted); font-size: .92rem; }
+.option input:checked + .option__box { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.option input:focus-visible + .option__box { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.qty { justify-self: start; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.qty button { width: 44px; height: 44px; background: var(--surface); border: 0; font-size: 1.2rem; }
+.qty button:hover { background: var(--surface-2); }
+.qty output { min-width: 44px; text-align: center; font-weight: 600; }
+.total { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 16px; padding-top: 20px; border-top: 1px solid var(--line); }
+.total__sum { font-family: var(--font-display); font-style: italic; font-size: 2.4rem; font-weight: 800; }
+.panel { padding: clamp(22px, 3vw, 34px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.panel__title { margin-bottom: 22px; font-size: 1.6rem; }
+.specs { display: grid; grid-template-columns: max-content 1fr; gap: 12px 32px; margin: 0; }
+.specs dt { color: var(--muted); }
+.specs dd { margin: 0; font-weight: 500; }
+.included li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.included .icon { margin-top: 3px; color: var(--ok); }
+.product-lower { display: grid; gap: var(--gap); grid-template-columns: 1fr 1fr; padding-bottom: 72px; align-items: start; }
+.order { padding-bottom: 96px; }
+.order__grid { display: grid; gap: var(--gap); grid-template-columns: 1fr 1fr; }
+
+/* о магазине */
+.lead { max-width: 20ch; font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1; }
+.about-intro { display: grid; gap: clamp(28px, 6vw, 80px); grid-template-columns: 1.2fr .8fr; align-items: end; padding-block: 40px 20px; }
+.about-intro p { margin: 0; color: var(--muted); }
+.principles { display: grid; gap: var(--gap); grid-template-columns: repeat(3, 1fr); }
+.principle { padding: 28px; background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--r); border-radius: 6px; }
+.principle h3 { margin-bottom: 10px; font-size: 1.5rem; }
+.principle p { margin: 0; color: var(--muted); }
+.timeline { position: relative; display: grid; gap: 28px; max-width: 720px; padding-left: 34px; }
+.timeline::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.timeline li { position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -34px; top: 8px; width: 14px; height: 14px; background: var(--red); border: 2px solid var(--accent); transform: skewX(-12deg); }
+.timeline time { color: var(--accent-ink); font-family: var(--font-display); font-weight: 700; font-style: italic; text-transform: uppercase; font-size: 1.05rem; }
+.timeline h3 { margin: 4px 0 6px; font-size: 1.4rem; }
+.timeline p { margin: 0; color: var(--muted); }
+.numbers { display: grid; gap: var(--gap); grid-template-columns: repeat(4, 1fr); }
+.numbers dt { color: var(--muted); font-size: .92rem; }
+.numbers dd { order: -1; margin: 0 0 4px; font-family: var(--font-display); font-style: italic; font-size: clamp(2.6rem, 4.6vw, 3.8rem); font-weight: 800; line-height: 1; }
+.numbers div { display: flex; flex-direction: column; padding-left: 18px; border-left: 4px solid var(--r); }
+/* блок под изображения: склад, курьеры, команда */
+.gallery { display: grid; gap: var(--gap); grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.gallery__item { position: relative; margin: 0; min-height: 200px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.gallery__item:first-child { grid-row: span 2; }
+.gallery__item .media { position: absolute; inset: 0; }
+.gallery__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 12px; background: linear-gradient(transparent, rgba(5, 11, 34, .85)); color: #fff; font-weight: 600; font-size: .92rem; }
+
+/* контакты */
+.contacts { display: grid; gap: clamp(28px, 5vw, 64px); grid-template-columns: .9fr 1.1fr; padding-block: 32px 64px; align-items: start; }
+.contacts .info { font-size: 1.02rem; gap: 20px; margin-bottom: 28px; }
+.contacts .sticker { width: 40px; height: 40px; }
+.contacts .sticker .icon { width: 22px; height: 22px; }
+.map { position: relative; margin-bottom: 96px; aspect-ratio: 21 / 8; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface-2); }
+.map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.map__link { position: absolute; right: 12px; bottom: 12px; z-index: 1; }
+.map__fallback { position: absolute; inset: 0; display: grid; place-items: center; }
+.map__fallback svg { width: 100%; height: 100%; }
+
+/* плавные появления: только для блоков с data-reveal, без JS всё видно */
+.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+
+/* ---------- Обновления AMPER: фото, команда и карта ---------- */
+.card__media, .product__media, .media { overflow: hidden; }
+.media__img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; display: block; }
+.media__img--cover { object-fit: cover; }
+.about-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 34px; }
+.about-role { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius, 18px); padding: 24px; background: var(--surface); }
+.about-role__visual { height: 150px; display: grid; place-items: center; border-radius: 14px; background: var(--surface-2); color: var(--accent-ink); margin-bottom: 18px; }
+.about-role__visual svg { width: 74px; height: 74px; }
+.about-role h3 { margin: 0 0 8px; }
+.about-role p { margin: 0; color: var(--muted); }
+.supplied-photos { margin-top: 46px; }
+.supplied-photos__title { margin-bottom: 18px; }
+.supplied-photos__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.supplied-photos__grid img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: #fff; border-radius: 14px; border: 1px solid var(--line); }
+.map--interactive { position: relative; height: 380px; min-height: 300px; overflow: hidden; border-radius: 18px; background: var(--surface-2); margin-top: 32px; }
+.map--interactive iframe { width: 100%; height: 100%; border: 0; display: block; }
+.map--interactive .map__link { background: var(--bg); color: var(--text); }
+@media (max-width: 820px) {
+  .about-roles { grid-template-columns: 1fr; }
+  .about-role { display: grid; grid-template-columns: 100px 1fr; column-gap: 16px; align-items: center; }
+  .about-role__visual { grid-row: span 2; height: 100px; margin: 0; }
+  .about-role__visual svg { width: 58px; height: 58px; }
+  .supplied-photos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map--interactive { height: 320px; }
+}
+
+
+/* Фото блока «О магазине»: одинаковые размеры и аккуратная обрезка */
+.about-role__visual { height: auto; aspect-ratio: 3 / 2; padding: 0; overflow: hidden; background: #eef1f5; }
+.about-role__visual img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 820px) {
+  .about-role__visual { grid-row: auto; height: auto; aspect-ratio: 3 / 2; margin: 0; }
+}
+
+/* ---------- 5. Адаптив ---------- */
+@media (max-width: 1020px) {
+  .product, .contacts, .split, .about-intro, .product-lower, .order__grid { grid-template-columns: 1fr; }
+  .product__gallery { position: static; }
+  .categories, .numbers, .level-scale { grid-template-columns: repeat(2, 1fr); }
+  .level-scale__item:nth-child(3) { border-left: 0; }
+  .level-scale__item:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .catalog { grid-template-columns: 1fr; }
+  .filters { position: static; }
+  .filters__toggle { display: inline-flex; }
+  .filters[data-collapsed="true"] .filters__body { display: none; }
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .footer__brand { grid-column: 1 / -1; }
+  .hero { background: var(--bg); }
+  .hero::before { right: -2%; width: 14%; opacity: .85; }
+  .hero::after { right: -8%; width: 6%; }
+  .gallery { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .gallery__item:first-child { grid-column: 1 / -1; grid-row: auto; min-height: 260px; }
+}
+@media (max-width: 820px) {
+  .burger { display: grid; }
+  .nav { position: absolute; left: 0; right: 0; top: 100%; display: none; padding: 12px var(--gap) 20px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .nav[data-open="true"] { display: block; }
+  .nav__list { flex-direction: column; }
+  .nav__link[aria-current="page"] { box-shadow: inset 4px 0 0 var(--accent); }
+  .header__cta { display: none; }
+  .header__tools { margin-left: auto; }
+  .steps, .reviews, .principles { grid-template-columns: 1fr; }
+  .row-head { flex-direction: column; align-items: start; }
+  .map { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 560px) {
+  .categories, .numbers, .level-scale { grid-template-columns: 1fr; }
+  .level-scale__item { border-left: 0; border-top: 1px solid var(--line); }
+  .level-scale__item:first-child { border-top: 0; }
+  .footer__grid { grid-template-columns: 1fr; }
+  .specs { grid-template-columns: 1fr; gap: 2px; }
+  .specs dd { margin-bottom: 12px; }
+  .gallery { grid-template-columns: 1fr; }
+  .hero::before, .hero::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .js [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* одностраничный режим */
+[data-page][hidden] { display: none; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: calc(88px + env(safe-area-inset-top, 0px)); }
+.header { top: env(safe-area-inset-top, 0px); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 60; }
+
+
+/* ---------- 6. Мобильная версия (телефоны) ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { overflow-x: clip; }
+img, svg, iframe, video { max-width: 100%; }
+.contacts > *, .split > *, .product > *, .order__grid > *, .about-intro > * { min-width: 0; }
+.map--interactive { width: 100%; max-width: 100%; }
+.principle, .about-role, .card, .review { min-width: 0; overflow-wrap: anywhere; }
+.chat__log { overscroll-behavior: contain; }
+.chat__msg { overflow-wrap: anywhere; }
+
+@media (hover: none) {
+  .card:hover { transform: none; box-shadow: none; }
+  .button, .icon-button, .nav__link, .accordion__button, .chat__chip { -webkit-tap-highlight-color: transparent; }
+}
+
+@media (max-width: 820px) {
+  .field__input, .field__select, .field__textarea, .chat__form input { font-size: 16px; }
+  .header__inner { gap: 12px; min-height: 64px; }
+  .nav { max-height: calc(100dvh - 64px); overflow-y: auto; }
+  .nav__link { padding: 14px 12px; font-size: 1.1rem; }
+  .accordion__button { padding: 20px 0; gap: 14px; }
+  .map--interactive { height: 300px; margin-top: 24px; }
+  .map { margin-bottom: 72px; }
+}
+
+@media (max-width: 560px) {
+  :root { --gap: 16px; }
+  .wrap { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .header__inner { gap: 8px; }
+  .logo { gap: 8px; font-size: 1.35rem; }
+  .logo__can { width: 80px; height: auto; }
+  .header__tools { gap: 6px; }
+  .icon-button { width: 42px; height: 42px; }
+  .hero__actions { flex-direction: column; align-items: stretch; }
+  .hero__actions .button { width: 100%; justify-content: center; text-align: center; }
+  .hero__facts { gap: 10px; }
+  .section__title { overflow-wrap: anywhere; }
+  .card__body { padding: 16px; }
+  .card__foot { flex-wrap: wrap; }
+  .about-role { grid-template-columns: 1fr; }
+  .about-role__visual { margin-bottom: 14px; }
+  .map--interactive { height: 260px; border-radius: 12px; }
+  .map__link { left: 12px; right: 12px; text-align: center; justify-content: center; }
+  .accordion__button { font-size: 1rem; }
+  .footer__bottom, .footer__note { overflow-wrap: anywhere; }
+
+  /* виджет-чат слева: компактная кнопка и окно на всю ширину */
+  .chat-fab { width: 52px; height: 52px; left: max(12px, env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .to-top { width: 52px; height: 52px; right: max(12px, env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .chat { left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); width: auto; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); height: min(70dvh, 560px); max-height: calc(100dvh - 160px); }
+  .chat__chips { padding: 0 12px 10px; }
+  .chat__chip { padding: 8px 12px; }
+  .chat__send { width: 46px; }
+}
+
+@media (max-width: 360px) {
+  .logo { font-size: 1.2rem; }
+  .header__inner { gap: 6px; }
+  .logo { gap: 6px; font-size: 1.1rem; }
+  .logo__can { width: 58px; height: auto; }
+  .header__tools { gap: 4px; }
+  .icon-button { width: 38px; height: 38px; }
+  .price { font-size: 1.4rem; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="can-classic" viewBox="0 0 100 160"><rect x="29" y="8" width="42" height="12" rx="4" fill="currentColor" opacity=".6"/><rect x="22" y="16" width="56" height="132" rx="12" fill="currentColor"/><rect x="22" y="58" width="56" height="48" fill="#fff" opacity=".93"/><path d="M55 64 40 86h11l-5 16 17-24H51z" fill="currentColor"/><rect x="30" y="26" width="6" height="112" rx="3" fill="#fff" opacity=".28"/></symbol>
+<symbol id="can-slim" viewBox="0 0 100 160"><rect x="33" y="8" width="34" height="12" rx="4" fill="currentColor" opacity=".6"/><rect x="28" y="16" width="44" height="136" rx="12" fill="currentColor"/><rect x="28" y="60" width="44" height="46" fill="#fff" opacity=".93"/><circle cx="50" cy="83" r="12" fill="none" stroke="currentColor" stroke-width="6"/><rect x="35" y="26" width="5" height="116" rx="2.5" fill="#fff" opacity=".28"/></symbol>
+<symbol id="can-pack" viewBox="0 0 100 160"><rect x="4" y="136" width="92" height="14" rx="5" fill="currentColor" opacity=".55"/><rect x="8" y="44" width="26" height="96" rx="8" fill="currentColor"/><rect x="37" y="30" width="26" height="110" rx="8" fill="currentColor"/><rect x="66" y="44" width="26" height="96" rx="8" fill="currentColor"/><rect x="8" y="78" width="26" height="28" fill="#fff" opacity=".93"/><rect x="37" y="72" width="26" height="30" fill="#fff" opacity=".93"/><rect x="66" y="78" width="26" height="28" fill="#fff" opacity=".93"/><path d="M52 76 45 88h5l-2 10 8-12h-5z" fill="currentColor"/></symbol>
+<symbol id="i-can" viewBox="0 0 24 24"><path d="M8 4h8l1 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6z"/><path d="M8 4c0-1 1-1.5 4-1.5S16 3 16 4M7 10h10M7 15h10"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19 14 10"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.500M12 12v9"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.900l1.4 1.400M17.7 17.700l1.4 1.400M2 12h2M20 12h2M4.9 19.100l1.4-1.400M17.7 6.300l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.5 4.500L19 7.5"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 7l16 10M20 7 4 17"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.2 7.6 8 9 4.8-1.4 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 3 10.500l7 3 3 7z"/><path d="m10 13.5 11-10.5"/></symbol>
+</defs></svg>
+<header class="header">
+  <div class="wrap header__inner">
+    <a class="logo" href="#home" aria-label="AMPER, на главную"><img class="logo__can" src="images/logo-bulls.png" alt="" width="480" height="183">Amper</a>
+    <nav class="nav" id="nav" aria-label="Основная навигация">
+      <ul class="nav__list">
+          <li><a class="nav__link" href="#home">Главная</a></li>
+          <li><a class="nav__link" href="#catalog">Каталог</a></li>
+          <li><a class="nav__link" href="#about">О магазине</a></li>
+          <li><a class="nav__link" href="#contacts">Контакты</a></li>
+      </ul>
+    </nav>
+    <div class="header__tools">
+      <button class="icon-button" type="button" data-search-open aria-label="Поиск по сайту (клавиша /)"><svg class="icon " aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Включить светлую тему"><svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <a class="button button--small header__cta" href="#catalog">Каталог</a>
+      <button class="icon-button burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav"><svg class="icon " aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<div data-page="home" hidden>
+<main>
+  <section class="hero">
+    <span class="hero__mark" aria-hidden="true">Energy</span>
+    <div class="wrap">
+      <div class="hero__content">
+        <h1 class="hero__title"><span>Выберите</span><span>заряд под</span><span>свой день</span></h1>
+        <p class="hero__text">Оригинальные Red Bull и Monster с понятной шкалой: на каждой карточке видно, сколько в банке кофеина и сахара. Оставляете заявку, и охлаждённые банки приезжают за 2 часа.</p>
+        <div class="hero__actions">
+          <a class="button" href="#catalog">Открыть каталог</a>
+          <a class="button button--ghost" href="#home" data-scroll="how">Как это работает</a>
+        </div>
+        <ul class="hero__facts">
+          <li><svg class="icon " aria-hidden="true"><use href="#i-bolt"/></svg>Доставка за 2 часа</li>
+          <li><svg class="icon " aria-hidden="true"><use href="#i-shield"/></svg>Только оригинальные напитки</li>
+          <li><svg class="icon " aria-hidden="true"><use href="#i-snow"/></svg>Едут в термосумке</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="level-title">
+    <div class="wrap">
+      <div class="section__head" data-reveal>
+        <h2 class="section__title" id="level-title">Четыре уровня заряда</h2>
+        <p class="section__lead">Каждая банка получает уровень по количеству кофеина. Тот же цвет и шкала из четырёх делений стоят на каждой карточке.</p>
+      </div>
+      <div class="level-scale" data-reveal>
+        <div class="level-scale__item level--lite"><h3 class="level-scale__name">Лайт</h3><p class="level-scale__mg">до 90 мг кофеина на банку</p><p class="level-scale__text">Банка 250 мл, как у классического Red Bull: примерно как чашка кофе. Подходит для дня и учёбы.</p></div>
+        <div class="level-scale__item level--mid"><h3 class="level-scale__name">Средний</h3><p class="level-scale__mg">91–120 мг</p><p class="level-scale__text">Чуть больше чашки кофе, например, банка 355 мл. Хватает на долгий день.</p></div>
+        <div class="level-scale__item level--strong"><h3 class="level-scale__name">Сильный</h3><p class="level-scale__mg">121–155 мг</p><p class="level-scale__text">Большая банка 473 мл с заметным зарядом. Не пейте её вечером.</p></div>
+        <div class="level-scale__item level--extreme"><h3 class="level-scale__name">Экстрим</h3><p class="level-scale__mg">от 156 мг</p><p class="level-scale__text">Банки Monster на 500 мл с 160 мг кофеина. Одной банки за раз достаточно.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="popular-title">
+    <div class="wrap">
+      <div class="row-head">
+        <div class="section__head"><h2 class="section__title" id="popular-title">Берут чаще всего</h2></div>
+        <a class="button button--ghost button--small" href="#catalog">Весь каталог</a>
+      </div>
+      <div class="grid" data-reveal>
+        <article class="card level--lite" data-cat="classic" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Energy Drink" data-order="0" data-search="red bull energy drink red bull классический вкус классика">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" alt="Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Red Bull Energy Drink</h3>
+            <p class="card__hero">Классический вкус, 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">159 ₽</span><a class="button button--ghost button--small" href="#item-redbull-250">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--lite" data-cat="zero" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Sugarfree" data-order="3" data-search="red bull sugarfree red bull без сахара без сахара">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/redbull-sugarfree.jpg" alt="Red Bull Sugarfree" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Red Bull Sugarfree</h3>
+            <p class="card__hero">Без сахара, 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">159 ₽</span><a class="button button--ghost button--small" href="#item-redbull-sugarfree-250">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--extreme" data-cat="classic" data-level="extreme" data-price="179" data-caffeine="160" data-name="Monster Energy Original Green" data-order="2" data-search="monster energy original green monster energy классический вкус классика">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-original.jpg" alt="Monster Energy Original Green" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Monster Energy Original Green</h3>
+            <p class="card__hero">Классический вкус, 500 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 4 из 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span>160 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">179 ₽</span><a class="button button--ghost button--small" href="#item-monster-green-500">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--lite" data-cat="box" data-level="lite" data-price="599" data-caffeine="80" data-name="Набор Red Bull Energy Drink" data-order="9" data-search="набор red bull energy drink red bull классический вкус наборы">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-classic-pack.jpg" alt="Набор Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Набор Red Bull Energy Drink</h3>
+            <p class="card__hero">Классический вкус, 4 × 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">599 ₽</span><a class="button button--ghost button--small" href="#item-box-redbull-4x250">Подробнее</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="cat-title">
+    <div class="wrap">
+      <div class="section__head"><h2 class="section__title" id="cat-title">Четыре раздела каталога</h2></div>
+      <div class="categories" data-reveal>
+        <a class="category" href="#catalog-classic"><svg class="icon " aria-hidden="true"><use href="#i-can"/></svg><div><h3 class="category__name">Классика</h3><p class="category__count">3 позиции</p></div></a>
+        <a class="category" href="#catalog-zero"><svg class="icon " aria-hidden="true"><use href="#i-leaf"/></svg><div><h3 class="category__name">Без сахара</h3><p class="category__count">3 позиции</p></div></a>
+        <a class="category" href="#catalog-flavor"><svg class="icon " aria-hidden="true"><use href="#i-drop"/></svg><div><h3 class="category__name">Вкусы</h3><p class="category__count">3 позиции</p></div></a>
+        <a class="category" href="#catalog-box"><svg class="icon " aria-hidden="true"><use href="#i-box"/></svg><div><h3 class="category__name">Наборы</h3><p class="category__count">3 позиции</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section__head"><h2 class="section__title" id="how-title">Три шага от выбора до холодной банки</h2></div>
+      <ol class="steps" data-reveal>
+        <li class="steps__item"><h3>Выберите напиток</h3><p>Откройте карточку, выберите упаковку и количество. Сумма пересчитается сразу.</p></li>
+        <li class="steps__item"><h3>Оставьте заявку</h3><p>Укажите имя, телефон и адрес, подтвердите, что вам есть 18 лет.</p></li>
+        <li class="steps__item"><h3>Получите заказ</h3><p>Курьер позвонит и привезёт охлаждённые банки в термосумке, обычно за 2 часа.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--deep" aria-labelledby="rev-title">
+    <div class="wrap">
+      <div class="section__head"><h2 class="section__title" id="rev-title">Что пишут покупатели</h2></div>
+      <div class="reviews">
+        <figure class="review level--lite" data-reveal>
+          <blockquote class="review__text">Брала Red Bull Sugarfree на неделю экзаменов. Привезли холодными, и всё совпало с карточкой: и кофеин, и объём. Заказывать удобно.</blockquote>
+          <figcaption class="review__author"><span class="review__avatar">Д</span><span><strong>Дарья</strong>студентка, сессия</span></figcaption>
+        </figure>
+        <figure class="review level--mid" data-reveal>
+          <blockquote class="review__text">В карточке видно, сколько кофеина в банке, поэтому Monster на 500 мл беру только по необходимости. Курьер позвонил заранее, банки приехали холодными.</blockquote>
+          <figcaption class="review__author"><span class="review__avatar">И</span><span><strong>Илья</strong>работает по сменам</span></figcaption>
+        </figure>
+        <figure class="review level--extreme" data-reveal>
+          <blockquote class="review__text">Взяли коробку Red Bull на команду. Цена пересчиталась сама при выборе упаковки, оплатил курьеру. Все банки оригинальные, в заводской упаковке.</blockquote>
+          <figcaption class="review__author"><span class="review__avatar">О</span><span><strong>Олег</strong>заказывает для офиса</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<div data-page="catalog" hidden>
+<main class="wrap">
+  <nav aria-label="Хлебные крошки"><ol class="breadcrumbs"><li><a href="#home">Главная</a></li><li aria-current="page">Каталог</li></ol></nav>
+  <div class="page-title">
+    <h1>Каталог</h1>
+    <p>Двенадцать позиций. Фильтры работают сразу, без перезагрузки страницы.</p>
+  </div>
+  <div class="catalog">
+    <aside class="filters" id="filters" aria-label="Фильтры">
+      <button class="button button--ghost button--small filters__toggle" id="filters-toggle" type="button" aria-expanded="false" aria-controls="filters-body">Фильтры</button>
+      <div class="filters__body" id="filters-body">
+        <fieldset class="filters__group"><legend class="filters__legend">Раздел</legend>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" name="cat" value="classic"><span>Классика</span></label>
+            <label class="chip"><input type="checkbox" name="cat" value="zero"><span>Без сахара</span></label>
+            <label class="chip"><input type="checkbox" name="cat" value="flavor"><span>Вкусы</span></label>
+            <label class="chip"><input type="checkbox" name="cat" value="box"><span>Наборы</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="filters__group"><legend class="filters__legend">Уровень заряда</legend>
+          <div class="chips">
+            <label class="chip level--lite"><input type="checkbox" name="level" value="lite"><span>Лайт</span></label>
+            <label class="chip level--mid"><input type="checkbox" name="level" value="mid"><span>Средний</span></label>
+            <label class="chip level--strong"><input type="checkbox" name="level" value="strong"><span>Сильный</span></label>
+            <label class="chip level--extreme"><input type="checkbox" name="level" value="extreme"><span>Экстрим</span></label>
+          </div>
+        </fieldset>
+        <div class="filters__group">
+          <label class="filters__legend" for="f-price">Цена до</label>
+          <input class="range" id="f-price" type="range" min="100" max="700" step="10" value="700">
+          <div class="range__value"><span>от 100 ₽</span><output id="f-price-out" for="f-price"></output></div>
+        </div>
+        <button class="button button--ghost button--small button--block" id="f-reset" type="button">Сбросить всё</button>
+      </div>
+    </aside>
+
+    <section aria-label="Список напитков">
+      <div class="toolbar">
+        <div class="toolbar__search"><svg class="icon " aria-hidden="true"><use href="#i-search"/></svg><label class="visually-hidden" for="f-search">Поиск по каталогу</label><input class="field__input" id="f-search" type="search" placeholder="Название или вкус" autocomplete="off"></div>
+        <div><label class="visually-hidden" for="f-sort">Сортировка</label>
+          <select class="field__select" id="f-sort">
+            <option value="default">По умолчанию</option>
+            <option value="price_asc">Сначала дешевле</option>
+            <option value="price_desc">Сначала дороже</option>
+            <option value="caffeine">По кофеину</option>
+            <option value="name">По названию</option>
+          </select></div>
+        <span class="toolbar__count" id="f-count" aria-live="polite"></span>
+      </div>
+      <div class="grid" id="catalog-grid">
+        <article class="card level--lite" data-cat="classic" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Energy Drink" data-order="0" data-search="red bull energy drink red bull классический вкус классика">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" alt="Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Red Bull Energy Drink</h3>
+            <p class="card__hero">Классический вкус, 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">159 ₽</span><a class="button button--ghost button--small" href="#item-redbull-250">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--strong" data-cat="classic" data-level="strong" data-price="259" data-caffeine="151" data-name="Red Bull Energy Drink" data-order="1" data-search="red bull energy drink red bull классический вкус классика">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" alt="Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Сильный</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Red Bull Energy Drink</h3>
+            <p class="card__hero">Классический вкус, 473 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 3 из 4"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span><span>151 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">259 ₽</span><a class="button button--ghost button--small" href="#item-redbull-473">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--extreme" data-cat="classic" data-level="extreme" data-price="179" data-caffeine="160" data-name="Monster Energy Original Green" data-order="2" data-search="monster energy original green monster energy классический вкус классика">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-original.jpg" alt="Monster Energy Original Green" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Monster Energy Original Green</h3>
+            <p class="card__hero">Классический вкус, 500 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 4 из 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span>160 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">179 ₽</span><a class="button button--ghost button--small" href="#item-monster-green-500">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--lite" data-cat="zero" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Sugarfree" data-order="3" data-search="red bull sugarfree red bull без сахара без сахара">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/redbull-sugarfree.jpg" alt="Red Bull Sugarfree" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Red Bull Sugarfree</h3>
+            <p class="card__hero">Без сахара, 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">159 ₽</span><a class="button button--ghost button--small" href="#item-redbull-sugarfree-250">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--extreme" data-cat="zero" data-level="extreme" data-price="179" data-caffeine="160" data-name="Monster Energy Ultra" data-order="4" data-search="monster energy ultra monster energy лёгкий цитрус без сахара">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/monster-ultra-white.jpg" alt="Monster Energy Ultra" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Monster Energy Ultra</h3>
+            <p class="card__hero">Лёгкий цитрус, 500 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 4 из 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span>160 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">179 ₽</span><a class="button button--ghost button--small" href="#item-monster-ultra-500">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--extreme" data-cat="zero" data-level="extreme" data-price="189" data-caffeine="160" data-name="Monster Energy Ultra Fiesta Mango" data-order="5" data-search="monster energy ultra fiesta mango monster energy манго без сахара">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/monster-ultra-fiesta.jpg" alt="Monster Energy Ultra Fiesta Mango" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Monster Energy Ultra Fiesta Mango</h3>
+            <p class="card__hero">Манго, 500 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 4 из 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span>160 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">189 ₽</span><a class="button button--ghost button--small" href="#item-monster-ultra-fiesta-500">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--lite" data-cat="flavor" data-level="lite" data-price="169" data-caffeine="80" data-name="Red Bull Red Edition" data-order="6" data-search="red bull red edition red bull арбуз вкусы">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-red-edition.jpg" alt="Red Bull Red Edition" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Red Bull Red Edition</h3>
+            <p class="card__hero">Арбуз, 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">169 ₽</span><a class="button button--ghost button--small" href="#item-redbull-red-edition-250">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--mid" data-cat="flavor" data-level="mid" data-price="219" data-caffeine="114" data-name="Red Bull Blue Edition" data-order="7" data-search="red bull blue edition red bull ирга вкусы">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-blue-edition.jpg" alt="Red Bull Blue Edition" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Средний</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Red Bull Blue Edition</h3>
+            <p class="card__hero">Ирга, 355 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 2 из 4"><i class="on"></i><i class="on"></i><i></i><i></i></span><span>114 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">219 ₽</span><a class="button button--ghost button--small" href="#item-redbull-blue-edition-355">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--extreme" data-cat="flavor" data-level="extreme" data-price="189" data-caffeine="160" data-name="Juiced Monster Mango Loco" data-order="8" data-search="juiced monster mango loco monster energy манго и фруктовые соки вкусы">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-mango-loco.jpg" alt="Juiced Monster Mango Loco" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Juiced Monster Mango Loco</h3>
+            <p class="card__hero">Манго и фруктовые соки, 500 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 4 из 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span>160 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">189 ₽</span><a class="button button--ghost button--small" href="#item-monster-mango-loco-500">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--lite" data-cat="box" data-level="lite" data-price="599" data-caffeine="80" data-name="Набор Red Bull Energy Drink" data-order="9" data-search="набор red bull energy drink red bull классический вкус наборы">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-classic-pack.jpg" alt="Набор Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Набор Red Bull Energy Drink</h3>
+            <p class="card__hero">Классический вкус, 4 × 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">599 ₽</span><a class="button button--ghost button--small" href="#item-box-redbull-4x250">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--lite" data-cat="box" data-level="lite" data-price="599" data-caffeine="80" data-name="Набор Red Bull Sugarfree" data-order="10" data-search="набор red bull sugarfree red bull без сахара наборы">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-sugarfree-pack.jpg" alt="Набор Red Bull Sugarfree" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Набор Red Bull Sugarfree</h3>
+            <p class="card__hero">Без сахара, 4 × 250 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 1 из 4"><i class="on"></i><i></i><i></i><i></i></span><span>80 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">599 ₽</span><a class="button button--ghost button--small" href="#item-box-sugarfree-4x250">Подробнее</a></div>
+          </div>
+        </article>
+        <article class="card level--extreme" data-cat="box" data-level="extreme" data-price="649" data-caffeine="160" data-name="Набор Monster Energy" data-order="11" data-search="набор monster energy monster energy классический вкус наборы">
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/monster-zero-sugar-pack.jpg" alt="Набор Monster Energy" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__body">
+            <h3 class="card__title">Набор Monster Energy</h3>
+            <p class="card__hero">Классический вкус, 4 × 500 мл</p>
+            <div class="card__level"><span class="meter" role="img" aria-label="Уровень заряда 4 из 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span>160 мг кофеина</span></div>
+            <div class="card__foot"><span class="price">649 ₽</span><a class="button button--ghost button--small" href="#item-box-monster-4x500">Подробнее</a></div>
+          </div>
+        </article>
+      </div>
+      <div class="empty" id="f-empty" hidden><h2>Ничего не нашлось</h2><p>Попробуйте убрать часть фильтров или поднять цену.</p></div>
+    </section>
+  </div>
+</main>
+</div>
+<div data-page="service" hidden>
+<main class="wrap">
+  <nav aria-label="Хлебные крошки"><ol class="breadcrumbs"><li><a href="#home">Главная</a></li><li><a href="#catalog">Каталог</a></li><li aria-current="page" id="crumb-item">Напиток</li></ol></nav>
+  <noscript><p class="empty">Для отображения карточки нужен включённый JavaScript.</p></noscript>
+
+  <section class="product level--mid" id="product" aria-labelledby="p-title">
+    <div class="product__gallery">
+      <div class="product__main media" id="p-main"></div>
+    </div>
+    <div>
+      <span class="tag" id="p-tag"></span>
+      <h1 class="product__title" id="p-title">Загрузка</h1>
+      <p class="product__hero" id="p-hero"></p>
+      <p class="product__desc" id="p-desc"></p>
+
+      <fieldset class="options"><legend class="options__legend">Упаковка</legend><div id="p-editions"></div></fieldset>
+      <div class="options">
+        <label class="option"><input type="checkbox" id="opt-card"><span class="option__box"><span><span class="option__name">Подарочная упаковка</span><span class="option__note">Крафтовая сумка и открытка</span></span><span class="option__price">+ 90&nbsp;₽</span></span></label>
+      </div>
+      <div class="field"><span class="field__label" id="qty-label">Количество</span>
+        <div class="qty" role="group" aria-labelledby="qty-label"><button type="button" id="qty-minus" aria-label="Меньше">−</button><output id="qty-out">1</output><button type="button" id="qty-plus" aria-label="Больше">+</button></div>
+      </div>
+      <div class="total"><span>Итого</span><span class="total__sum" id="total-sum"></span></div>
+      <button class="button button--block" id="to-order" type="button">Оформить заявку</button>
+    </div>
+  </section>
+
+  <div class="product-lower">
+    <section class="panel" aria-labelledby="inc-title"><h2 class="panel__title" id="inc-title">Что внутри</h2><ul class="included" id="p-included"></ul></section>
+    <section class="panel" aria-labelledby="spec-title"><h2 class="panel__title" id="spec-title">Характеристики</h2><dl class="specs" id="p-specs"></dl></section>
+  </div>
+
+  <section class="order" id="order" aria-labelledby="order-title">
+    <div class="order__grid">
+      <div class="section__head"><h2 class="section__title" id="order-title">Заявка на покупку</h2><p class="section__lead">Мы позвоним, уточним время и привезём заказ охлаждённым. Оплата курьеру при получении. Напитки продаются только лицам старше 18 лет.</p></div>
+      <form class="panel" data-form="order" novalidate>
+        <input type="hidden" id="order-item" name="item">
+        <div class="field"><label class="field__label" for="order-name">Имя</label><input class="field__input" id="order-name" name="name" type="text" data-rule="name" placeholder="Как к вам обращаться" autocomplete="given-name"><span class="field__error" role="alert"></span></div>
+        <div class="field"><label class="field__label" for="order-email">Электронная почта</label><input class="field__input" id="order-email" name="email" type="email" data-rule="email" placeholder="name@mail.ru" autocomplete="email"><span class="field__error" role="alert"></span></div>
+        <div class="field"><label class="field__label" for="order-phone">Телефон</label><input class="field__input" id="order-phone" name="phone" type="tel" data-rule="phone" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel"><span class="field__error" role="alert"></span></div>
+        <div class="field"><label class="field__label" for="order-address">Адрес доставки</label><input class="field__input" id="order-address" name="address" type="text" data-rule="address" placeholder="Улица, дом, квартира" autocomplete="street-address"><span class="field__error" role="alert"></span></div>
+        <div class="field"><label class="field__label" for="order-comment">Комментарий</label><textarea class="field__textarea" id="order-comment" name="comment" placeholder="Домофон, удобное время, текст открытки"></textarea></div>
+        <div class="check field"><label class="check"><input type="checkbox" data-rule="adult" name="adult"><span>Мне исполнилось 18 лет</span></label><span class="field__error" role="alert"></span></div>
+        <div class="check field"><label class="check"><input type="checkbox" data-rule="agree" name="agree"><span>Согласен на обработку персональных данных</span></label><span class="field__error" role="alert"></span></div>
+        <button class="button button--block" type="submit">Отправить заявку</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="sim-title">
+    <h2 class="section__title" id="sim-title" style="margin-bottom:28px">Смотрите также</h2>
+    <div class="grid" id="p-similar"></div>
+  </section>
+</main>
+</div>
+<div data-page="about" hidden>
+<main class="wrap">
+  <nav aria-label="Хлебные крошки"><ol class="breadcrumbs"><li><a href="#home">Главная</a></li><li aria-current="page">О магазине</li></ol></nav>
+  <div class="about-intro">
+    <h1 class="lead">Мы любим бодрость, но за честную банку</h1>
+    <p>AMPER начался с коробки напитков для друзей-студентов на время сессии. Мы заметили, что на банках трудно понять, сколько в них кофеина, и решили показывать это на каждой карточке. Продаём только оригинальные Red Bull и Monster.</p>
+  </div>
+</main>
+
+<section class="section" aria-labelledby="pr-title">
+  <div class="wrap">
+    <div class="section__head"><h2 class="section__title" id="pr-title">Во что мы верим</h2></div>
+    <div class="principles" data-reveal>
+      <article class="principle level--lite"><h3>Честная шкала</h3><p>Кофеин, сахар и калории написаны в карточке цифрами. Уровень заряда считается по кофеину в банке.</p></article>
+      <article class="principle level--mid"><h3>Только оригинал</h3><p>Продаём напитки Red Bull и Monster в заводской упаковке, с указанным сроком годности.</p></article>
+      <article class="principle level--extreme"><h3>Ответственность</h3><p>Продаём только совершеннолетним и напоминаем про безопасную дозу: не больше одной большой банки за раз и не перед сном.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--deep" aria-labelledby="nm-title">
+  <div class="wrap">
+    <div class="section__head"><h2 class="section__title" id="nm-title">Магазин в цифрах</h2></div>
+    <dl class="numbers" data-countup>
+      <div class="level--lite"><dt>позиций в каталоге</dt><dd data-count="12">0</dd></div>
+      <div class="level--mid"><dt>часа на доставку по Москве</dt><dd data-count="2">0</dd></div>
+      <div class="level--strong"><dt>уровня заряда на шкале</dt><dd data-count="4">0</dd></div>
+      <div class="level--extreme"><dt>бренда в ассортименте</dt><dd data-count="2">0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="tl-title">
+  <div class="wrap split">
+    <div class="section__head"><h2 class="section__title" id="tl-title">Как мы росли</h2><p class="section__lead">Коротко о том, как небольшая идея стала магазином.</p></div>
+    <ol class="timeline" data-reveal>
+      <li><time datetime="2024-09">Сентябрь 2024</time><h3>Первая коробка</h3><p>Заказали коробку напитков для друзей на время сессии и поняли, что выбирать их можно удобнее.</p></li>
+      <li><time datetime="2025-03">Март 2025</time><h3>Каталог и заявки</h3><p>Запустили сайт с карточками и формой заявки вместо переписки в личных сообщениях.</p></li>
+      <li><time datetime="2025-11">Ноябрь 2025</time><h3>Шкала заряда</h3><p>Ввели четыре уровня по количеству кофеина, чтобы выбор был понятен без чтения мелкого шрифта.</p></li>
+      <li><time datetime="2026-11">Ноябрь 2026</time><h3>Новый дизайн</h3><p>Переделали сайт так, чтобы уровень заряда читался с первого взгляда.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--deep" aria-labelledby="gal-title">
+  <div class="wrap">
+    <div class="section__head"><h2 class="section__title" id="gal-title">Склад, курьеры и команда</h2><p class="section__lead">Как мы храним, собираем и привозим заказы.</p></div>
+    <div class="about-roles" data-reveal>
+      <article class="about-role">
+        <div class="about-role__visual"><img src="images/about-warehouse.jpg" alt="Склад" loading="lazy"></div>
+        <h3>Склад</h3><p>Храним напитки в заводской упаковке и следим за порядком ассортимента.</p>
+      </article>
+      <article class="about-role">
+        <div class="about-role__visual"><img src="images/about-couriers.jpg" alt="Сотрудник команды Red Bull Racing" loading="lazy"></div>
+        <h3>Курьеры</h3><p>Связываются перед доставкой и привозят заказ по согласованному адресу.</p>
+      </article>
+      <article class="about-role">
+        <div class="about-role__visual"><img src="images/about-team.jpg" alt="Команда Red Bull Racing" loading="lazy"></div>
+        <h3>Команда</h3><p>Помогаем с выбором вкуса, объёма и подходящего набора.</p>
+      </article>
+    </div>
+    </div>
+  </div>
+</section>
+</div>
+<div data-page="contacts" hidden>
+<main class="wrap">
+  <nav aria-label="Хлебные крошки"><ol class="breadcrumbs"><li><a href="#home">Главная</a></li><li aria-current="page">Контакты</li></ol></nav>
+  <div class="page-title"><h1>Контакты</h1><p>Принимаем заявки и отвечаем в рабочие часы: пн, ср, пт 9:00–21:00.</p></div>
+  <div class="contacts">
+    <div>
+      <ul class="info">
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-pin"/></svg></span><span><strong>Адрес:</strong> г. Москва, пр. Вернадского 78, РТУ МИРЭА</span></li>
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-phone"/></svg></span><span><strong>Телефон:</strong> <a href="tel:+79017386671">+7 901 738 66 71</a></span></li>
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-clock"/></svg></span><span><strong>Время работы:</strong> пн, ср, пт 9:00–21:00</span></li>
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-mail"/></svg></span><span><strong>Почта:</strong> <a href="mailto:bebrowic@gmail.com">bebrowic@gmail.com</a></span></li>
+        </ul>
+        <div class="socials">
+          <p class="socials__label">Мы в соцсетях:</p>
+          <div class="socials__list"><a class="socials__link" href="https://t.me/" target="_blank" rel="noopener">Telegram</a><a class="socials__link" href="https://vk.com/" target="_blank" rel="noopener">VK</a></div>
+        </div>
+    </div>
+    <form class="panel" id="feedback" data-form="feedback" novalidate>
+      <h2 class="panel__title">Написать нам</h2>
+      <div class="field"><label class="field__label" for="fb-name">Имя</label><input class="field__input" id="fb-name" name="name" type="text" data-rule="name" placeholder="Как к вам обращаться" autocomplete="given-name"><span class="field__error" role="alert"></span></div>
+      <div class="field"><label class="field__label" for="fb-email">Электронная почта</label><input class="field__input" id="fb-email" name="email" type="email" data-rule="email" placeholder="name@mail.ru" autocomplete="email"><span class="field__error" role="alert"></span></div>
+      <div class="field"><label class="field__label" for="fb-phone">Телефон</label><input class="field__input" id="fb-phone" name="phone" type="tel" data-rule="phone" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel"><span class="field__error" role="alert"></span></div>
+      <div class="field"><label class="field__label" for="fb-message">Сообщение</label><textarea class="field__textarea" id="fb-message" name="message" data-rule="message" placeholder="Расскажите, для чего вам нужен заряд, и мы подскажем уровень"></textarea><span class="field__error" role="alert"></span></div>
+      <div class="check field"><label class="check"><input type="checkbox" data-rule="agree" name="agree"><span>Согласен на обработку персональных данных</span></label><span class="field__error" role="alert"></span></div>
+      <button class="button button--block" type="submit"><svg class="icon " aria-hidden="true"><use href="#i-send"/></svg>Отправить</button>
+    </form>
+  </div>
+  <div class="map map--interactive" id="map" aria-label="Интерактивная карта расположения">
+    <iframe
+      title="Карта: проспект Вернадского 78, Москва"
+      src="https://maps.google.com/maps?q=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%92%D0%B5%D1%80%D0%BD%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%2078&t=&z=16&ie=UTF8&iwloc=&output=embed"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      allowfullscreen>
+    </iframe>
+    <a class="button button--small map__link" href="https://www.google.com/maps/search/?api=1&query=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%92%D0%B5%D1%80%D0%BD%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%2078" target="_blank" rel="noopener">Открыть в Google Картах</a>
+  </div>
+</main>
+
+<section class="section section--deep" id="faq" aria-labelledby="faq-title">
+  <div class="wrap split">
+    <div class="section__head"><h2 class="section__title" id="faq-title">Частые вопросы</h2><p class="section__lead">Не нашли ответ? Напишите нам через форму выше или в чат.</p></div>
+    <div class="accordion">
+        <div class="accordion__item">
+          <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-0" id="faq-btn-0">Сколько кофеина можно в день?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+          <div class="accordion__panel" id="faq-0" role="region" aria-labelledby="faq-btn-0"><div><p>Для здорового взрослого европейские рекомендации (EFSA) называют безопасной дозу до 400 мг кофеина в день из всех источников, включая кофе и чай, и до 200 мг за один приём. Беременным и кормящим советуют до 200 мг в день. Банка Red Bull на 250 мл содержит 80 мг, банка Monster на 500 мл содержит 160 мг. Если вы чувствительны к кофеину или принимаете лекарства, посоветуйтесь с врачом.</p></div></div>
+        </div>
+        <div class="accordion__item">
+          <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-btn-1">Можно ли энергетики детям?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+          <div class="accordion__panel" id="faq-1" role="region" aria-labelledby="faq-btn-1"><div><p>Нет. Мы продаём напитки только совершеннолетним, и при оформлении заявки нужно подтвердить возраст. Курьер может попросить документ при доставке.</p></div></div>
+        </div>
+        <div class="accordion__item">
+          <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-btn-2">Как быстро привезёте и в чём?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+          <div class="accordion__panel" id="faq-2" role="region" aria-labelledby="faq-btn-2"><div><p>По Москве в рабочие дни (пн, ср, пт) с 9:00 до 21:00, обычно в течение 2 часов после подтверждения. Банки едут в термосумке с хладоэлементами, поэтому приезжают холодными.</p></div></div>
+        </div>
+        <div class="accordion__item">
+          <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-btn-3">Как оплатить заказ?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+          <div class="accordion__panel" id="faq-3" role="region" aria-labelledby="faq-btn-3"><div><p>Оплата курьеру при получении. Цена каждой позиции и упаковки указана в карточке, итоговая сумма пересчитывается при выборе количества.</p></div></div>
+        </div>
+        <div class="accordion__item">
+          <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-btn-4">Чем «без сахара» отличается от классики?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+          <div class="accordion__panel" id="faq-4" role="region" aria-labelledby="faq-btn-4"><div><p>В напитках без сахара его заменяют подсластители, поэтому в них почти нет калорий. Количество кофеина при этом от сахара не зависит, смотрите уровень заряда на карточке.</p></div></div>
+        </div>
+        <div class="accordion__item">
+          <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-5" id="faq-btn-5">Напитки оригинальные?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+          <div class="accordion__panel" id="faq-5" role="region" aria-labelledby="faq-btn-5"><div><p>Да. Мы продаём только Red Bull и Monster Energy в заводской упаковке с указанным сроком годности.</p></div></div>
+        </div>
+        <div class="accordion__item">
+          <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-6" id="faq-btn-6">Что делать, если банка пришла повреждённой?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+          <div class="accordion__panel" id="faq-6" role="region" aria-labelledby="faq-btn-6"><div><p>Сфотографируйте банку и напишите нам в тот же день. Мы заменим её или вернём деньги, возвращать банку не нужно.</p></div></div>
+        </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="logo" href="#home"><img class="logo__can" src="images/logo-bulls.png" alt="" width="480" height="183">Amper</a>
+        <p class="footer__text">Магазин энергетиков Red Bull и Monster с понятной шкалой заряда. Охлаждённая доставка по Москве.</p>
+      </div>
+      <div>
+        <h2 class="footer__title">Навигация</h2>
+        <ul class="footer__list">
+          <li><a href="#home">Главная</a></li>
+          <li><a href="#catalog">Каталог</a></li>
+          <li><a href="#about">О магазине</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer__title">Контакты</h2>
+        <ul class="info">
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-pin"/></svg></span><span><strong>Адрес:</strong> г. Москва, пр. Вернадского 78, РТУ МИРЭА</span></li>
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-phone"/></svg></span><span><strong>Телефон:</strong> <a href="tel:+79017386671">+7 901 738 66 71</a></span></li>
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-clock"/></svg></span><span><strong>Время работы:</strong> пн, ср, пт 9:00–21:00</span></li>
+          <li><span class="sticker"><svg class="icon " aria-hidden="true"><use href="#i-mail"/></svg></span><span><strong>Почта:</strong> <a href="mailto:bebrowic@gmail.com">bebrowic@gmail.com</a></span></li>
+        </ul>
+        <div class="socials">
+          <p class="socials__label">Мы в соцсетях:</p>
+          <div class="socials__list"><a class="socials__link" href="https://t.me/" target="_blank" rel="noopener">Telegram</a><a class="socials__link" href="https://vk.com/" target="_blank" rel="noopener">VK</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>&copy; 2026 AMPER. Все права защищены.</span>
+      <span class="footer__note">Продажа только лицам старше 18 лет. Не рекомендуется детям, беременным и кормящим женщинам, а также людям с повышенным давлением и чувствительностью к кофеину. Red Bull и Monster Energy являются товарными знаками их владельцев. Магазин учебный и не связан с этими компаниями.</span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" id="to-top" type="button" aria-label="Наверх"><svg class="to-top__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg></button>
+
+<button class="chat-fab" id="chat-fab" type="button" aria-label="Открыть чат" aria-expanded="false" aria-controls="chat"><svg class="icon " aria-hidden="true"><use href="#i-chat"/></svg></button>
+<section class="chat" id="chat" aria-label="Чат с помощником" hidden>
+  <header class="chat__head">
+    <span class="chat__avatar"><img src="images/logo-bulls.png" alt="" width="480" height="183"></span>
+    <div><strong>Amper Help</strong><small>Отвечаем сразу</small></div>
+    <button class="icon-button" id="chat-close" type="button" aria-label="Закрыть чат"><svg class="icon " aria-hidden="true"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="chat__log" id="chat-log" role="log" aria-live="polite"></div>
+  <div class="chat__chips" id="chat-chips"></div>
+  <form class="chat__form" id="chat-form">
+    <label class="visually-hidden" for="chat-input">Ваше сообщение</label>
+    <input class="field__input" id="chat-input" type="text" placeholder="Напишите вопрос" autocomplete="off">
+    <button class="chat__send" type="submit" aria-label="Отправить"><svg class="icon " aria-hidden="true"><use href="#i-send"/></svg></button>
+  </form>
+</section>
+
+<dialog class="dialog dialog--search" id="search-dialog" aria-label="Поиск по сайту">
+  <div class="search__bar"><svg class="icon " aria-hidden="true"><use href="#i-search"/></svg><input class="search__input" id="search-input" type="search" placeholder="Напитки и разделы сайта" autocomplete="off"><button class="icon-button" id="search-close" type="button" aria-label="Закрыть поиск"><svg class="icon " aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="search__results" id="search-results"></div>
+</dialog>
+
+<dialog class="dialog" id="done-dialog" aria-labelledby="done-title">
+  <div class="dialog__body">
+    <div class="dialog__mark"><svg class="icon " aria-hidden="true"><use href="#i-check"/></svg></div>
+    <h2 class="dialog__title" id="done-title">Отправлено</h2>
+    <p class="dialog__summary" id="done-summary"></p>
+    <button class="button" id="done-close" type="button">Хорошо</button>
+  </div>
+</dialog>
+
+<script>
+/* Данные каталога. Фото напитков: images/<id>.jpg (можно .png или .webp) */
+const LEVEL = {
+  "lite": {
+    "name": "Лайт",
+    "n": 1,
+    "range": "до 90 мг кофеина на банку"
+  },
+  "mid": {
+    "name": "Средний",
+    "n": 2,
+    "range": "91–120 мг"
+  },
+  "strong": {
+    "name": "Сильный",
+    "n": 3,
+    "range": "121–155 мг"
+  },
+  "extreme": {
+    "name": "Экстрим",
+    "n": 4,
+    "range": "от 156 мг"
+  }
+};
+const CATEGORY = {
+  "classic": {
+    "name": "Классика",
+    "icon": "can",
+    "can": "classic",
+    "editions": [
+      {
+        "name": "Одна банка",
+        "note": "Холодная, доставка за 2 часа",
+        "k": 1
+      },
+      {
+        "name": "Упаковка 6 шт.",
+        "note": "Скидка 10% за упаковку",
+        "k": 5.4
+      },
+      {
+        "name": "Коробка 24 шт.",
+        "note": "Скидка 15%, для офиса или команды",
+        "k": 20.4
+      }
+    ]
+  },
+  "zero": {
+    "name": "Без сахара",
+    "icon": "leaf",
+    "can": "slim",
+    "editions": [
+      {
+        "name": "Одна банка",
+        "note": "Холодная, доставка за 2 часа",
+        "k": 1
+      },
+      {
+        "name": "Упаковка 6 шт.",
+        "note": "Скидка 10% за упаковку",
+        "k": 5.4
+      },
+      {
+        "name": "Коробка 24 шт.",
+        "note": "Скидка 15%, для офиса или команды",
+        "k": 20.4
+      }
+    ]
+  },
+  "flavor": {
+    "name": "Вкусы",
+    "icon": "drop",
+    "can": "classic",
+    "editions": [
+      {
+        "name": "Одна банка",
+        "note": "Холодная, доставка за 2 часа",
+        "k": 1
+      },
+      {
+        "name": "Упаковка 6 шт.",
+        "note": "Скидка 10% за упаковку",
+        "k": 5.4
+      },
+      {
+        "name": "Коробка 24 шт.",
+        "note": "Скидка 15%, для офиса или команды",
+        "k": 20.4
+      }
+    ]
+  },
+  "box": {
+    "name": "Наборы",
+    "icon": "box",
+    "can": "pack",
+    "editions": [
+      {
+        "name": "Один набор",
+        "note": "4 банки в заводской упаковке",
+        "k": 1
+      },
+      {
+        "name": "Два набора",
+        "note": "Скидка 5%",
+        "k": 1.9
+      },
+      {
+        "name": "Четыре набора",
+        "note": "Скидка 10%",
+        "k": 3.6
+      }
+    ]
+  }
+};
+const ITEMS = [
+  {
+    "id": "redbull-250",
+    "brand": "Red Bull",
+    "name": "Red Bull Energy Drink",
+    "flavor": "Классический вкус",
+    "cat": "classic",
+    "level": "lite",
+    "price": 159,
+    "ml": 250,
+    "caffeine": 80,
+    "sugar": 11,
+    "kcal": 46,
+    "approx": false,
+    "desc": "Оригинальная банка Red Bull на 250 мл. 80 мг кофеина, это примерно столько же, сколько в чашке кофе. В составе таурин и витамины группы B.",
+    "includes": [
+      "Кофеин 80 мг на банку",
+      "Таурин 1000 мг на банку",
+      "Витамины группы B: ниацин, пантотеновая кислота, B6, B12",
+      "Сахар 27 г на банку"
+    ],
+    "units": 1,
+    "order": 0
+  },
+  {
+    "id": "redbull-473",
+    "brand": "Red Bull",
+    "name": "Red Bull Energy Drink",
+    "flavor": "Классический вкус",
+    "cat": "classic",
+    "level": "strong",
+    "price": 259,
+    "ml": 473,
+    "caffeine": 151,
+    "sugar": 11,
+    "kcal": 46,
+    "approx": false,
+    "desc": "Тот же Red Bull в большой банке 473 мл. Кофеина здесь почти вдвое больше, чем в маленькой: 151 мг на банку. Не пейте её вечером и не открывайте вторую подряд.",
+    "includes": [
+      "Кофеин 151 мг на банку",
+      "Таурин и витамины группы B",
+      "Сахар около 52 г на банку",
+      "Не рекомендуется детям, беременным и кормящим женщинам, людям, чувствительным к кофеину."
+    ],
+    "units": 1,
+    "order": 1
+  },
+  {
+    "id": "monster-green-500",
+    "brand": "Monster Energy",
+    "name": "Monster Energy Original Green",
+    "flavor": "Классический вкус",
+    "cat": "classic",
+    "level": "extreme",
+    "price": 179,
+    "ml": 500,
+    "caffeine": 160,
+    "sugar": 11,
+    "kcal": 49,
+    "approx": true,
+    "desc": "Оригинальный Monster Energy в банке 500 мл: сладко-солоноватый вкус и 160 мг кофеина. В составе таурин, женьшень, L-карнитин и витамины группы B. Одной банки за раз достаточно.",
+    "includes": [
+      "Кофеин 160 мг на банку",
+      "Таурин, женьшень, L-карнитин",
+      "Витамины группы B",
+      "Сахар около 55 г на банку"
+    ],
+    "units": 1,
+    "order": 2
+  },
+  {
+    "id": "redbull-sugarfree-250",
+    "brand": "Red Bull",
+    "name": "Red Bull Sugarfree",
+    "flavor": "Без сахара",
+    "cat": "zero",
+    "level": "lite",
+    "price": 159,
+    "ml": 250,
+    "caffeine": 80,
+    "sugar": 0,
+    "kcal": 3,
+    "approx": false,
+    "desc": "Red Bull без сахара. Кофеина столько же, сколько в оригинальной банке, 80 мг на 250 мл, а вместо сахара подсластители сукралоза и ацесульфам калия.",
+    "includes": [
+      "Кофеин 80 мг на банку",
+      "Таурин и витамины группы B",
+      "Сахара нет, около 3 ккал на 100 мл",
+      "Подсластители: сукралоза и ацесульфам калия"
+    ],
+    "units": 1,
+    "order": 3
+  },
+  {
+    "id": "monster-ultra-500",
+    "brand": "Monster Energy",
+    "name": "Monster Energy Ultra",
+    "flavor": "Лёгкий цитрус",
+    "cat": "zero",
+    "level": "extreme",
+    "price": 179,
+    "ml": 500,
+    "caffeine": 160,
+    "sugar": 0,
+    "kcal": 2,
+    "approx": false,
+    "desc": "Белая банка Monster Ultra: меньше сладости, лёгкий цитрусовый вкус и ноль сахара. Кофеина при этом 160 мг на банку, как в обычном Monster.",
+    "includes": [
+      "Кофеин 160 мг на банку",
+      "Таурин, женьшень, L-карнитин",
+      "Сахара нет, около 2 ккал на 100 мл",
+      "Витамины группы B"
+    ],
+    "units": 1,
+    "order": 4
+  },
+  {
+    "id": "monster-ultra-fiesta-500",
+    "brand": "Monster Energy",
+    "name": "Monster Energy Ultra Fiesta Mango",
+    "flavor": "Манго",
+    "cat": "zero",
+    "level": "extreme",
+    "price": 189,
+    "ml": 500,
+    "caffeine": 160,
+    "sugar": 0,
+    "kcal": 2,
+    "approx": true,
+    "desc": "Monster Ultra со вкусом манго без сахара. Лёгкий фруктовый вкус и полный заряд: 160 мг кофеина на банку.",
+    "includes": [
+      "Кофеин 160 мг на банку",
+      "Таурин, женьшень, L-карнитин",
+      "Сахара нет",
+      "Витамины группы B"
+    ],
+    "units": 1,
+    "order": 5
+  },
+  {
+    "id": "redbull-red-edition-250",
+    "brand": "Red Bull",
+    "name": "Red Bull Red Edition",
+    "flavor": "Арбуз",
+    "cat": "flavor",
+    "level": "lite",
+    "price": 169,
+    "ml": 250,
+    "caffeine": 80,
+    "sugar": 11,
+    "kcal": 46,
+    "approx": true,
+    "desc": "Red Bull Red Edition со вкусом арбуза. Те же ключевые ингредиенты, что в оригинальном Red Bull, и те же 80 мг кофеина на банку 250 мл.",
+    "includes": [
+      "Кофеин 80 мг на банку",
+      "Таурин и витамины группы B",
+      "Сахар около 27 г на банку",
+      "Вкус арбуза"
+    ],
+    "units": 1,
+    "order": 6
+  },
+  {
+    "id": "redbull-blue-edition-355",
+    "brand": "Red Bull",
+    "name": "Red Bull Blue Edition",
+    "flavor": "Ирга",
+    "cat": "flavor",
+    "level": "mid",
+    "price": 219,
+    "ml": 355,
+    "caffeine": 114,
+    "sugar": 11,
+    "kcal": 46,
+    "approx": true,
+    "desc": "Red Bull Blue Edition со вкусом ягод ирги (juneberry) в банке 355 мл. Кофеина 114 мг на банку, чуть больше, чем в чашке кофе.",
+    "includes": [
+      "Кофеин 114 мг на банку",
+      "Таурин и витамины группы B",
+      "Сахар около 38 г на банку",
+      "Вкус ирги"
+    ],
+    "units": 1,
+    "order": 7
+  },
+  {
+    "id": "monster-mango-loco-500",
+    "brand": "Monster Energy",
+    "name": "Juiced Monster Mango Loco",
+    "flavor": "Манго и фруктовые соки",
+    "cat": "flavor",
+    "level": "extreme",
+    "price": 189,
+    "ml": 500,
+    "caffeine": 160,
+    "sugar": 11,
+    "kcal": 48,
+    "approx": false,
+    "desc": "Juiced Monster Mango Loco: энергетик с фруктовым соком (около 9%) и вкусом манго. 160 мг кофеина на банку 500 мл.",
+    "includes": [
+      "Кофеин 160 мг на банку",
+      "Фруктовый сок из концентрата около 9%",
+      "Таурин, L-карнитин, инозитол, витамины B",
+      "Сахар около 56 г на банку"
+    ],
+    "units": 1,
+    "order": 8
+  },
+  {
+    "id": "box-redbull-4x250",
+    "brand": "Red Bull",
+    "name": "Набор Red Bull Energy Drink",
+    "flavor": "Классический вкус",
+    "cat": "box",
+    "level": "lite",
+    "price": 599,
+    "ml": 250,
+    "caffeine": 80,
+    "sugar": 11,
+    "kcal": 46,
+    "approx": false,
+    "desc": "Четыре банки Red Bull Energy Drink по 250 мл в заводской упаковке. Удобно взять на неделю вперёд: упаковка выходит выгоднее, чем четыре отдельные банки.",
+    "includes": [
+      "4 банки по 250 мл",
+      "Кофеин 80 мг в каждой банке",
+      "Заводская упаковка",
+      "Срок годности указан на банке"
+    ],
+    "units": 4,
+    "order": 9
+  },
+  {
+    "id": "box-sugarfree-4x250",
+    "brand": "Red Bull",
+    "name": "Набор Red Bull Sugarfree",
+    "flavor": "Без сахара",
+    "cat": "box",
+    "level": "lite",
+    "price": 599,
+    "ml": 250,
+    "caffeine": 80,
+    "sugar": 0,
+    "kcal": 3,
+    "approx": false,
+    "desc": "Четыре банки Red Bull Sugarfree по 250 мл. Тот же заряд, что в обычном Red Bull, но без сахара.",
+    "includes": [
+      "4 банки по 250 мл",
+      "Кофеин 80 мг в каждой банке",
+      "Сахара нет",
+      "Заводская упаковка"
+    ],
+    "units": 4,
+    "order": 10
+  },
+  {
+    "id": "box-monster-4x500",
+    "brand": "Monster Energy",
+    "name": "Набор Monster Energy",
+    "flavor": "Классический вкус",
+    "cat": "box",
+    "level": "extreme",
+    "price": 649,
+    "ml": 500,
+    "caffeine": 160,
+    "sugar": 11,
+    "kcal": 49,
+    "approx": true,
+    "desc": "Четыре банки Monster Energy по 500 мл. В каждой 160 мг кофеина, поэтому не открывайте несколько банок подряд.",
+    "includes": [
+      "4 банки по 500 мл",
+      "Кофеин 160 мг в каждой банке",
+      "Заводская упаковка",
+      "Не рекомендуется детям, беременным и кормящим женщинам, людям, чувствительным к кофеину."
+    ],
+    "units": 4,
+    "order": 11
+  }
+];
+
+/* AMPER — общая логика сайта.
+   Данные напитков лежат в js/data.js (ITEMS, LEVEL, CATEGORY). */
+document.documentElement.classList.add("js");
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const money = (n) => n.toLocaleString("ru-RU") + " ₽";
+const icon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const canHTML = (i) => `<svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-${CATEGORY[i.cat].can}"/></svg>`;
+const meterHTML = (i) => `<span class="meter" role="img" aria-label="Уровень заряда ${LEVEL[i.level].n} из 4">${[1, 2, 3, 4].map((n) => `<i${n <= LEVEL[i.level].n ? ' class="on"' : ""}></i>`).join("")}</span>`;
+const per100 = (i) => Math.round((i.caffeine / i.ml) * 100);
+const volume = (i) => (i.units > 1 ? `${i.units} × ${i.ml} мл` : `${i.ml} мл`);
+const searchText = (i) => (i.name + " " + i.brand + " " + i.flavor + " " + CATEGORY[i.cat].name).toLowerCase();
+
+/* Фото напитка: imgFallback (в <head> страницы) пробует jpg, png, webp; если файла нет, остаётся банка-заглушка */
+const PRODUCT_PHOTOS = {
+  "redbull-250": "redbull-classic.jpg",
+  "redbull-473": "redbull-classic.jpg",
+  "monster-green-500": "monster-original.jpg",
+  "redbull-sugarfree-250": "redbull-sugarfree.jpg",
+  "monster-ultra-500": "monster-ultra-white.jpg",
+  "monster-ultra-fiesta-500": "monster-ultra-fiesta.jpg",
+  "redbull-red-edition-250": "redbull-red-edition.jpg",
+  "redbull-blue-edition-355": "redbull-blue-edition.jpg",
+  "monster-mango-loco-500": "monster-mango-loco.jpg",
+  "box-redbull-4x250": "redbull-classic-pack.jpg",
+  "box-sugarfree-4x250": "redbull-sugarfree-pack.jpg",
+  "box-monster-4x500": "monster-zero-sugar-pack.jpg"
+};
+const photo = (i, cls = "") => `<img class="media__img ${cls}" src="images/${PRODUCT_PHOTOS[i.id] || "redbull-classic.jpg"}" alt="${i.name}" loading="lazy">`;
+
+/* ---------- Тема: тёмная и светлая ---------- */
+const root = document.documentElement;
+function setTheme(t) {
+  root.dataset.theme = t;
+  try { localStorage.setItem("amper-theme", t); } catch (e) { /* хранилище может быть недоступно */ }
+  const meta = $('meta[name="theme-color"]'); if (meta) meta.content = t === "light" ? "#f6f8fd" : "#0a1433";
+  $$("[data-theme-toggle]").forEach((b) => b.setAttribute("aria-label", t === "light" ? "Включить тёмную тему" : "Включить светлую тему"));
+}
+$$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => setTheme(root.dataset.theme === "light" ? "dark" : "light")));
+setTheme(root.dataset.theme || "dark");
+
+/* ---------- Меню на мобильных ---------- */
+const burger = $("#burger");
+const nav = $("#nav");
+if (burger && nav) {
+  burger.addEventListener("click", () => {
+    const open = nav.dataset.open !== "true";
+    nav.dataset.open = open;
+    burger.setAttribute("aria-expanded", open);
+  });
+}
+
+/* ---------- Кнопка «Наверх» ---------- */
+const toTop = $("#to-top");
+if (toTop) {
+  window.addEventListener("scroll", () => toTop.classList.toggle("is-visible", window.scrollY > 500), { passive: true });
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+/* ---------- Плавное появление блоков ---------- */
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  $$("[data-reveal]").forEach((el) => io.observe(el));
+} else {
+  $$("[data-reveal]").forEach((el) => el.classList.add("is-in"));
+}
+
+/* ---------- Аккордеон FAQ: открыт один пункт ---------- */
+$$(".accordion").forEach((acc) => {
+  const items = $$(".accordion__item", acc);
+  items.forEach((item) => {
+    const btn = $(".accordion__button", item);
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const willOpen = btn.getAttribute("aria-expanded") !== "true";
+      items.forEach((it) => {
+        it.classList.remove("is-open");
+        const b = $(".accordion__button", it);
+        if (b) b.setAttribute("aria-expanded", "false");
+      });
+      item.classList.toggle("is-open", willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+    });
+  });
+});
+
+/* ---------- Поиск по сайту: напитки и разделы ---------- */
+const SITE = [
+  { t: "Главная", d: "Уровни заряда, популярные напитки, шаги покупки, отзывы", h: "#home", k: "главная уровни заряда шаги покупки отзывы как заказать" },
+  { t: "Каталог", d: "Все напитки, фильтры по разделу, уровню и цене", h: "#catalog", k: "каталог напитки фильтры цена сортировка купить" },
+  { t: "О магазине", d: "История, принципы, цифры и фотографии", h: "#about", k: "о магазине о нас история принципы команда склад фото" },
+  { t: "Контакты", d: "Адрес, телефон, время работы, почта, карта", h: "#contacts", k: "контакты адрес телефон время работы часы почта карта telegram vk соцсети связаться" },
+  { t: "Частые вопросы", d: "Кофеин, доставка, оплата, возраст", h: "#contacts", k: "faq вопросы ответы кофеин доставка оплата возраст 18 сахар" }
+];
+const searchDialog = $("#search-dialog");
+if (searchDialog) {
+  const input = $("#search-input");
+  const results = $("#search-results");
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { results.innerHTML = `<p class="search__empty">Введите название напитка, вкус или раздел сайта.</p>`; return; }
+    const drinks = ITEMS.filter((i) => searchText(i).includes(q)).slice(0, 6);
+    const pages = SITE.filter((p) => (p.t + " " + p.k).toLowerCase().includes(q)).slice(0, 4);
+    let html = "";
+    if (drinks.length) html += `<p class="search__group">Напитки</p>` + drinks.map((i) => `<a class="search__result level--${i.level}" href="#item-${i.id}"><span>${i.name}<small>${i.flavor}, ${volume(i)}</small></span><span class="tag">${LEVEL[i.level].name}</span></a>`).join("");
+    if (pages.length) html += `<p class="search__group">Разделы сайта</p>` + pages.map((p) => `<a class="search__result" href="${p.h}"><span>${p.t}<small>${p.d}</small></span></a>`).join("");
+    results.innerHTML = html || `<p class="search__empty">Ничего не нашлось. Попробуйте другое слово.</p>`;
+  };
+  const open = () => { searchDialog.showModal(); input.focus(); render(); };
+  $$("[data-search-open]").forEach((b) => b.addEventListener("click", open));
+  input.addEventListener("input", render);
+  results.addEventListener("click", (e) => { if (e.target.closest("a")) searchDialog.close(); });
+  searchDialog.addEventListener("click", (e) => { if (e.target === searchDialog) searchDialog.close(); });
+  $("#search-close").addEventListener("click", () => searchDialog.close());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); open(); }
+  });
+}
+
+/* ---------- Каталог: фильтры, поиск, сортировка ---------- */
+const catalogGrid = $("#catalog-grid");
+if (catalogGrid) {
+  const cards = $$(".card", catalogGrid);
+  const q = $("#f-search"), sort = $("#f-sort"), price = $("#f-price");
+  const priceOut = $("#f-price-out"), count = $("#f-count"), empty = $("#f-empty");
+  const checked = (name) => $$(`input[name="${name}"]:checked`).map((i) => i.value);
+
+  const apply = () => {
+    const cats = checked("cat"), levels = checked("level");
+    const text = q.value.trim().toLowerCase();
+    const max = Number(price.value);
+    priceOut.textContent = money(max);
+
+    const shown = cards.filter((c) =>
+      (!cats.length || cats.includes(c.dataset.cat)) &&
+      (!levels.length || levels.includes(c.dataset.level)) &&
+      Number(c.dataset.price) <= max &&
+      (!text || c.dataset.search.includes(text)));
+
+    const by = { price_asc: (a, b) => a.dataset.price - b.dataset.price, price_desc: (a, b) => b.dataset.price - a.dataset.price, caffeine: (a, b) => b.dataset.caffeine - a.dataset.caffeine, name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "ru") };
+    const ordered = by[sort.value] ? [...shown].sort(by[sort.value]) : shown.sort((a, b) => a.dataset.order - b.dataset.order);
+
+    cards.forEach((c) => (c.hidden = true));
+    ordered.forEach((c) => { c.hidden = false; catalogGrid.appendChild(c); });
+    count.textContent = `Найдено: ${shown.length}`;
+    empty.hidden = shown.length > 0;
+    catalogGrid.hidden = shown.length === 0;
+  };
+
+  $$("#filters input, #filters select").forEach((el) => el.addEventListener("input", apply));
+  [q, sort].forEach((el) => el.addEventListener("input", apply));
+  $("#f-reset").addEventListener("click", () => {
+    $$("#filters input[type=checkbox]").forEach((i) => (i.checked = false));
+    price.value = price.max; q.value = ""; sort.value = "default"; apply();
+  });
+  const toggle = $("#filters-toggle"), panel = $("#filters");
+  if (toggle) {
+    panel.dataset.collapsed = "true";
+    toggle.addEventListener("click", () => {
+      const c = panel.dataset.collapsed !== "true";
+      panel.dataset.collapsed = c; toggle.setAttribute("aria-expanded", !c);
+    });
+  }
+  window.setCatalogCat = (cat) => {
+    $$("input[name=cat]").forEach((i) => (i.checked = cat ? i.value === cat : i.checked));
+    apply();
+  };
+  apply();
+}
+
+/* ---------- Окно «Заявка отправлена» ---------- */
+const doneDialog = $("#done-dialog");
+function showDone(html) {
+  if (!doneDialog) return;
+  $("#done-summary").innerHTML = html;
+  doneDialog.showModal();
+}
+if (doneDialog) {
+  $("#done-close").addEventListener("click", () => doneDialog.close());
+  doneDialog.addEventListener("click", (e) => { if (e.target === doneDialog) doneDialog.close(); });
+}
+
+/* ---------- Формы: маска телефона и проверка ---------- */
+function maskPhone(input) {
+  input.addEventListener("input", () => {
+    let d = input.value.replace(/\D/g, "");
+    if (d.startsWith("7") || d.startsWith("8")) d = d.slice(1);
+    d = d.slice(0, 10);
+    let out = "+7";
+    if (d.length) out += " (" + d.slice(0, 3);
+    if (d.length >= 3) out += ")";
+    if (d.length > 3) out += " " + d.slice(3, 6);
+    if (d.length > 6) out += "-" + d.slice(6, 8);
+    if (d.length > 8) out += "-" + d.slice(8, 10);
+    input.value = d.length ? out : "";
+  });
+}
+const rules = {
+  name: (v) => v.trim().length >= 2 || "Введите имя, минимум 2 символа",
+  email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || "Введите почту в формате name@mail.ru",
+  phone: (v) => v.replace(/\D/g, "").length === 11 || "Введите телефон полностью: +7 (900) 000-00-00",
+  address: (v) => v.trim().length >= 6 || "Укажите улицу и дом, минимум 6 символов",
+  message: (v) => v.trim().length >= 10 || "Напишите хотя бы 10 символов",
+  adult: (_, el) => el.checked || "Продаём только совершеннолетним, подтвердите возраст",
+  agree: (_, el) => el.checked || "Нужно ваше согласие на обработку данных"
+};
+function validate(form, only) {
+  let ok = true;
+  $$("[data-rule]", form).forEach((el) => {
+    if (only && el !== only) return;
+    const wrap = el.closest(".field, .check");
+    const res = rules[el.dataset.rule](el.value, el);
+    const err = $(".field__error", wrap);
+    wrap.classList.toggle("field--invalid", res !== true);
+    if (err) err.textContent = res === true ? "" : res;
+    el.setAttribute("aria-invalid", res !== true);
+    if (res !== true) ok = false;
+  });
+  return ok;
+}
+$$("form[data-form]").forEach((form) => {
+  $$("[data-rule=phone]", form).forEach(maskPhone);
+  $$("[data-rule]", form).forEach((el) => el.addEventListener("blur", () => { if (el.value) validate(form, el); }));
+  $$("[data-rule=agree], [data-rule=adult]", form).forEach((el) => el.addEventListener("change", () => validate(form, el)));
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!validate(form)) { const bad = $("[aria-invalid=true]", form); if (bad) bad.focus(); return; }
+    const name = $("[name=name]", form).value.trim();
+    const extra = form.dataset.form === "order" ? orderSummary() : `Мы ответим на <strong>${$("[name=email]", form).value.trim()}</strong> в рабочее время.`;
+    showDone(`<strong>${name}</strong>, спасибо! ${extra}`);
+    form.reset();
+    $$(".field--invalid", form).forEach((w) => w.classList.remove("field--invalid"));
+    if (form.dataset.form === "order") { state.edition = 0; state.card = false; state.qty = 1; $$("input[name=edition]")[0].checked = true; recalc(); }
+  });
+});
+
+/* ---------- Карточка напитка (для блока «Смотрите также») ---------- */
+function cardHTML(i, order = 0) {
+  return `<article class="card level--${i.level}" data-cat="${i.cat}" data-level="${i.level}" data-price="${i.price}" data-caffeine="${i.caffeine}" data-name="${i.name}" data-order="${order}" data-search="${searchText(i)}">
+    <div class="card__media media">${canHTML(i)}${photo(i)}<span class="card__tag tag">${LEVEL[i.level].name}</span></div>
+    <div class="card__body"><h3 class="card__title">${i.name}</h3><p class="card__hero">${i.flavor}, ${volume(i)}</p>
+    <div class="card__level">${meterHTML(i)}<span>${i.caffeine} мг кофеина</span></div>
+    <div class="card__foot"><span class="price">${money(i.price)}</span><a class="button button--ghost button--small" href="#item-${i.id}">Подробнее</a></div></div></article>`;
+}
+
+/* ---------- Страница напитка ---------- */
+let state = { item: null, edition: 0, card: false, qty: 1 };
+const productRoot = $("#product");
+const editions = () => CATEGORY[state.item.cat].editions.map((e) => ({ ...e, name: e.name.replace("{unit}", "банка") }));
+const editionPrice = (n) => (editions()[n].k === 1 ? state.item.price : Math.round((state.item.price * editions()[n].k) / 10) * 10);
+function total() { return (editionPrice(state.edition) + (state.card ? 90 : 0)) * state.qty; }
+function orderSummary() {
+  const e = editions()[state.edition];
+  return `${state.item.name}, ${e.name.toLowerCase()}, ${state.qty} шт., итого <strong>${money(total())}</strong>. Курьер позвонит перед доставкой.`;
+}
+function recalc() {
+  if (!productRoot || !state.item) return;
+  $$("[data-edition-price]").forEach((el, n) => (el.textContent = money(editionPrice(n))));
+  $("#qty-out").textContent = state.qty;
+  $("#total-sum").textContent = money(total());
+  const hidden = $("#order-item"); if (hidden) hidden.value = state.item.name;
+}
+
+if (productRoot) {
+  function renderProduct(id) {
+    const item = ITEMS.find((i) => i.id === id) || ITEMS[0];
+    state = { item, edition: 0, card: false, qty: 1 };
+    const cat = CATEGORY[item.cat];
+    const per = item.units > 1 ? "банку" : "порцию";
+    const approx = item.approx ? "≈ " : "";
+    productRoot.className = `product level--${item.level}`;
+    $("#crumb-item").textContent = item.name;
+    $("#p-tag").textContent = `Уровень заряда: ${LEVEL[item.level].name}`;
+    $("#p-title").textContent = item.name;
+    $("#p-hero").textContent = `${cat.name}, ${item.flavor}, ${volume(item)}`;
+    $("#p-desc").textContent = item.desc;
+    $("#p-main").innerHTML = `${canHTML(item)}${photo(item)}`;
+    $("#p-included").innerHTML = item.includes.map((t) => `<li>${icon("check")}<span>${t}</span></li>`).join("");
+    $("#p-specs").innerHTML = [
+      ["Бренд", item.brand], ["Вкус", item.flavor], ["Объём", volume(item)],
+      ["Кофеин", `${item.caffeine} мг на ${per}, ${per100(item)} мг на 100 мл`],
+      ["Сахар", item.sugar ? `${approx}${item.sugar} г на 100 мл` : "нет, на подсластителях"],
+      ["Энергия", `${approx}${item.kcal} ккал на 100 мл`], ["Уровень заряда", `${LEVEL[item.level].name}, ${LEVEL[item.level].range}`]
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    $("#p-editions").innerHTML = editions().map((e, n) => `<label class="option"><input type="radio" name="edition" value="${n}" ${n === 0 ? "checked" : ""}><span class="option__box"><span><span class="option__name">${e.name}</span><span class="option__note">${e.note}</span></span><span class="option__price" data-edition-price></span></span></label>`).join("");
+    $$("input[name=edition]").forEach((r) => r.addEventListener("change", () => { state.edition = Number(r.value); recalc(); }));
+    $("#opt-card").checked = false;
+    const similar = ITEMS.filter((i) => i.id !== item.id && (i.cat === item.cat || i.brand === item.brand)).slice(0, 3);
+    $("#p-similar").innerHTML = similar.map((i) => cardHTML(i)).join("");
+    recalc();
+  }
+  window.renderProduct = renderProduct;
+  $("#opt-card").addEventListener("change", (e) => { state.card = e.target.checked; recalc(); });
+  $("#qty-minus").addEventListener("click", () => { state.qty = Math.max(1, state.qty - 1); recalc(); });
+  $("#qty-plus").addEventListener("click", () => { state.qty = Math.min(10, state.qty + 1); recalc(); });
+  $("#to-order").addEventListener("click", () => $("#order").scrollIntoView({ behavior: "smooth" }));
+  renderProduct(ITEMS[0].id);
+}
+
+/* ---------- Чат-помощник (сценарные ответы без сервера) ---------- */
+const chat = $("#chat");
+if (chat) {
+  const fab = $("#chat-fab"), log = $("#chat-log"), chips = $("#chat-chips"), form = $("#chat-form"), input = $("#chat-input");
+  const link = (id, text) => `<a href="#item-${id}">${text}</a>`;
+  const BOT = [
+    { k: /привет|здравств|добрый|hello|hi\b/, a: () => "Привет! Подскажу по напиткам, дозе кофеина, доставке и оплате. Выберите вопрос ниже или напишите свой." },
+    { k: /выбра|посоветуй|подбер|какой|что взять|рекоменд/, a: () => `Зависит от задачи. Для обычного дня подойдёт ${link("redbull-250", "Red Bull 250 мл")} (80 мг кофеина). Без сахара: ${link("redbull-sugarfree-250", "Red Bull Sugarfree")}. Если нужен максимум, то ${link("monster-green-500", "Monster Energy 500 мл")}: 160 мг, и одной банки за раз достаточно.` },
+    { k: /кофеин|доз|сколько можно|безопасн|вред|норм/, a: () => "Для здорового взрослого безопасной считается доза до 400 мг кофеина в день из всех источников и до 200 мг за один приём (рекомендации EFSA). Банка Red Bull 250 мл — 80 мг, Monster 500 мл — 160 мг. Беременным и кормящим советуют до 200 мг в день. Детям энергетики не рекомендуются." },
+    { k: /доставк|привез|курьер|когда|срок|быстро/, a: () => "Доставляем по Москве в рабочие дни (пн, ср, пт) с 9:00 до 21:00, обычно в течение 2 часов после подтверждения. Банки едут в термосумке и приезжают холодными." },
+    { k: /оплат|заплат|карт|налич|цена|стоит/, a: () => "Оплата курьеру при получении. Цену каждой позиции и упаковки видно в карточке, сумма пересчитывается при выборе количества." },
+    { k: /сахар|без сахара|зеро|zero|sugarfree|калори/, a: () => `Без сахара у нас ${link("redbull-sugarfree-250", "Red Bull Sugarfree")}, ${link("monster-ultra-500", "Monster Ultra")} и ${link("monster-ultra-fiesta-500", "Monster Ultra Fiesta Mango")}. Кофеина в них столько же, сколько в обычных версиях.` },
+    { k: /возраст|18|дет|школьн|несовершен/, a: () => "Мы продаём напитки только совершеннолетним. При оформлении заявки нужно подтвердить возраст, курьер может попросить документ." },
+    { k: /оригинал|подделк|настоящ|подлинн/, a: () => "Только оригинальные Red Bull и Monster Energy в заводской упаковке." },
+    { k: /контакт|телефон|позвон|адрес|почт|связ|оператор|человек/, a: () => `Телефон: <a href="tel:+79017386671">+7 901 738 66 71</a>, пн, ср, пт с 9:00 до 21:00. Адрес и карта на <a href="#contacts">странице контактов</a>.` },
+    { k: /возврат|верн|поврежд|вздул|брак/, a: () => "Если банка пришла повреждённой, сфотографируйте её и напишите нам в тот же день. Мы заменим напиток или вернём деньги." },
+    { k: /спасибо|благодар|пока/, a: () => "Пожалуйста! Если появятся вопросы, пишите." }
+  ];
+  const FALLBACK = `Не нашёл точного ответа. Попробуйте переформулировать или позвоните: <a href="tel:+79017386671">+7 901 738 66 71</a>. Ответы на частые вопросы есть на <a href="#contacts">странице контактов</a>.`;
+  const QUICK = ["Какой напиток выбрать?", "Сколько кофеина можно в день?", "Как быстро доставка?", "Как оплатить?"];
+
+  const add = (html, who) => {
+    const m = document.createElement("div");
+    m.className = `chat__msg chat__msg--${who}`;
+    m.innerHTML = html;
+    log.appendChild(m);
+    log.scrollTop = log.scrollHeight;
+  };
+  const reply = (text) => {
+    const hit = BOT.find((b) => b.k.test(text.toLowerCase()));
+    const typing = document.createElement("div");
+    typing.className = "chat__typing"; typing.innerHTML = "<i></i><i></i><i></i>";
+    log.appendChild(typing); log.scrollTop = log.scrollHeight;
+    setTimeout(() => { typing.remove(); add(hit ? hit.a() : FALLBACK, "bot"); }, 650);
+  };
+  const send = (text) => {
+    const t = text.trim(); if (!t) return;
+    add(t.replace(/</g, "&lt;"), "user");
+    reply(t);
+  };
+  chips.innerHTML = QUICK.map((q) => `<button class="chat__chip" type="button">${q}</button>`).join("");
+  chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) send(b.textContent); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); send(input.value); input.value = ""; });
+
+  let greeted = false;
+  const toggle = (open) => {
+    chat.hidden = !open;
+    fab.setAttribute("aria-expanded", open);
+    fab.setAttribute("aria-label", open ? "Закрыть чат" : "Открыть чат");
+    if (open) {
+      if (!greeted) { greeted = true; reply("привет"); }
+      input.focus();
+    }
+  };
+  fab.addEventListener("click", () => toggle(chat.hidden));
+  $("#chat-close").addEventListener("click", () => { toggle(false); fab.focus(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !chat.hidden) toggle(false); });
+}
+
+/* ---------- Переходы между разделами (адрес вида #catalog, #item-redbull-250) ---------- */
+const pageEls = $$("[data-page]");
+function route() {
+  const h = location.hash.slice(1) || "home";
+  let page = h, arg = null;
+  if (h.startsWith("item-")) { page = "service"; arg = h.slice(5); }
+  else if (h.startsWith("catalog-")) { page = "catalog"; arg = h.slice(8); }
+  if (!pageEls.some((p) => p.dataset.page === page)) page = "home";
+  pageEls.forEach((p) => (p.hidden = p.dataset.page !== page));
+  if (page === "service" && window.renderProduct) renderProduct(arg);
+  if (page === "catalog" && window.setCatalogCat) setCatalogCat(arg);
+  $$(".nav__link").forEach((a) => {
+    const target = a.getAttribute("href").slice(1);
+    const on = target === page || (page === "service" && target === "catalog");
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  if (nav) { nav.dataset.open = "false"; burger && burger.setAttribute("aria-expanded", "false"); }
+  if (searchDialog && searchDialog.open) searchDialog.close();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+$$("[data-scroll]").forEach((a) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (location.hash && location.hash !== "#home") location.hash = "home";
+  setTimeout(() => { const t = document.getElementById(a.dataset.scroll); if (t) t.scrollIntoView({ behavior: "smooth" }); }, 50);
+}));
+route();
+
+
+  // Анимация чисел: старт с нуля при появлении блока на экране.
+  (() => {
+    const block = document.querySelector("[data-countup]");
+    if (!block) return;
+    let started = false;
+    const run = () => {
+      if (started) return;
+      started = true;
+      block.querySelectorAll("[data-count]").forEach((node) => {
+        const target = Number(node.dataset.count || 0);
+        const duration = 1300;
+        const start = performance.now();
+        const tick = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          node.textContent = String(Math.round(target * eased));
+          if (progress < 1) requestAnimationFrame(tick);
+          else node.textContent = String(target);
+        };
+        requestAnimationFrame(tick);
+      });
+    };
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          run();
+          observer.disconnect();
+        }
+      }, { threshold: 0.25 });
+      observer.observe(block);
+    } else {
+      run();
+    }
+  })();
+
+</script>
+</body>
+</html>
