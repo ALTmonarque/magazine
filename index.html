@@ -7,8 +7,9 @@
 <title>AMPER — магазин энергетиков Red Bull и Monster</title>
 <script>
   try { var t = localStorage.getItem("amper-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-  window.imgFallback = function (img) { var n = Number(img.dataset.try || 0), ext = ["png", "webp"]; if (n < ext.length) { img.dataset.try = n + 1; img.src = img.src.replace(/\.\w+$/, "." + ext[n]); } else { img.remove(); } };
+  window.imgFallback = function (img) { if (img.hasAttribute("srcset")) { img.removeAttribute("srcset"); img.removeAttribute("sizes"); return; } var n = Number(img.dataset.try || 0), ext = ["png", "webp"]; if (n < ext.length) { img.dataset.try = n + 1; img.src = img.src.replace(/\.\w+$/, "." + ext[n]); } else { img.remove(); } };
 </script>
+<script src="js/shop-utils.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Roboto+Condensed:ital,wght@0,700;1,700;1,800&display=swap" rel="stylesheet">
@@ -65,7 +66,7 @@
   --muted: #4a5780;
   --field: #ffffff;
   --header-bg: rgba(246, 248, 253, .9);
-  --accent-ink: #a67400;
+  --accent-ink: #8a5f00;
   --ok: #12874a;
   --error: #c62828;
   color-scheme: light;
@@ -101,7 +102,7 @@ button { cursor: pointer; }
 .level--lite { --r: var(--lite); --r-ink: #3dd6c6; }
 .level--mid { --r: var(--mid); --r-ink: #ffc72c; }
 .level--strong { --r: var(--strong); --r-ink: #ff8a2b; }
-.level--extreme { --r: var(--extreme); --r-ink: #ff5775; }
+.level--extreme { --r: var(--extreme); --r-ink: #ff7a92; }
 [data-theme="light"] .level--lite { --r-ink: #0b7a6f; }
 [data-theme="light"] .level--mid { --r-ink: #8f6200; }
 [data-theme="light"] .level--strong { --r-ink: #b53f00; }
@@ -196,6 +197,7 @@ button { cursor: pointer; }
 .check { display: flex; align-items: flex-start; gap: 10px; font-size: .92rem; color: var(--muted); }
 .check input { margin-top: 4px; accent-color: var(--accent); width: 17px; height: 17px; }
 .check.field--invalid { color: var(--error); }
+.check.field { flex-direction: column; align-items: stretch; gap: 4px; }
 form .button--block { margin-top: 14px; }
 
 /* аккордеон */
@@ -224,7 +226,8 @@ form .button--block { margin-top: 14px; }
 .info { display: grid; gap: 12px; font-size: .95rem; }
 .info li { display: flex; align-items: flex-start; gap: 12px; }
 .info strong { font-weight: 600; color: var(--text); }
-.info a { color: var(--accent); }
+.info a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.contacts .info a { color: var(--accent-ink); }
 .info a:hover { text-decoration: underline; }
 .sticker { display: grid; place-items: center; flex: none; width: 34px; height: 34px; background: var(--accent); color: #0a1433; border-radius: 6px; transform: rotate(-6deg); transition: transform .25s var(--ease); }
 .sticker .icon { width: 18px; height: 18px; stroke-width: 2; }
@@ -554,7 +557,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { overflow-x: clip; }
 img, svg, iframe, video { max-width: 100%; }
-.contacts > *, .split > *, .product > *, .order__grid > *, .about-intro > * { min-width: 0; }
+.contacts > *, .split > *, .product > *, .product-lower > *, .order__grid > *, .about-intro > * { min-width: 0; }
+.panel { overflow-wrap: anywhere; }
 .map--interactive { width: 100%; max-width: 100%; }
 .principle, .about-role, .card, .review { min-width: 0; overflow-wrap: anywhere; }
 .chat__log { overscroll-behavior: contain; }
@@ -645,7 +649,7 @@ img, svg, iframe, video { max-width: 100%; }
 </defs></svg>
 <header class="header">
   <div class="wrap header__inner">
-    <a class="logo" href="#home" aria-label="AMPER, на главную"><img class="logo__can" src="images/logo-bulls.png" alt="" width="480" height="183">Amper</a>
+    <a class="logo" href="#home" aria-label="AMPER, на главную"><img class="logo__can" src="images/logo-bulls.png" srcset="images/logo-bulls-200.png 200w, images/logo-bulls.png 480w" sizes="(max-width: 560px) 80px, 100px" alt="" width="480" height="183">Amper</a>
     <nav class="nav" id="nav" aria-label="Основная навигация">
       <ul class="nav__list">
           <li><a class="nav__link" href="#home">Главная</a></li>
@@ -706,7 +710,7 @@ img, svg, iframe, video { max-width: 100%; }
       </div>
       <div class="grid" data-reveal>
         <article class="card level--lite" data-cat="classic" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Energy Drink" data-order="0" data-search="red bull energy drink red bull классический вкус классика">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" alt="Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" srcset="images/redbull-classic-360.jpg 360w, images/redbull-classic.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Red Bull Energy Drink, 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Red Bull Energy Drink</h3>
             <p class="card__hero">Классический вкус, 250 мл</p>
@@ -715,7 +719,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--lite" data-cat="zero" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Sugarfree" data-order="3" data-search="red bull sugarfree red bull без сахара без сахара">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/redbull-sugarfree.jpg" alt="Red Bull Sugarfree" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/redbull-sugarfree.jpg" srcset="images/redbull-sugarfree-360.jpg 360w, images/redbull-sugarfree.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Red Bull Sugarfree, 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Red Bull Sugarfree</h3>
             <p class="card__hero">Без сахара, 250 мл</p>
@@ -724,7 +728,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--extreme" data-cat="classic" data-level="extreme" data-price="179" data-caffeine="160" data-name="Monster Energy Original Green" data-order="2" data-search="monster energy original green monster energy классический вкус классика">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-original.jpg" alt="Monster Energy Original Green" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-original.jpg" srcset="images/monster-original-360.jpg 360w, images/monster-original.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Monster Energy Original Green, 500 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
           <div class="card__body">
             <h3 class="card__title">Monster Energy Original Green</h3>
             <p class="card__hero">Классический вкус, 500 мл</p>
@@ -733,7 +737,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--lite" data-cat="box" data-level="lite" data-price="599" data-caffeine="80" data-name="Набор Red Bull Energy Drink" data-order="9" data-search="набор red bull energy drink red bull классический вкус наборы">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-classic-pack.jpg" alt="Набор Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-classic-pack.jpg" srcset="images/redbull-classic-pack-360.jpg 360w, images/redbull-classic-pack.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Набор Red Bull Energy Drink, 4 × 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Набор Red Bull Energy Drink</h3>
             <p class="card__hero">Классический вкус, 4 × 250 мл</p>
@@ -825,7 +829,8 @@ img, svg, iframe, video { max-width: 100%; }
       </div>
     </aside>
 
-    <section aria-label="Список напитков">
+    <section aria-labelledby="catalog-list-title">
+      <h2 class="visually-hidden" id="catalog-list-title">Список напитков</h2>
       <div class="toolbar">
         <div class="toolbar__search"><svg class="icon " aria-hidden="true"><use href="#i-search"/></svg><label class="visually-hidden" for="f-search">Поиск по каталогу</label><input class="field__input" id="f-search" type="search" placeholder="Название или вкус" autocomplete="off"></div>
         <div><label class="visually-hidden" for="f-sort">Сортировка</label>
@@ -840,7 +845,7 @@ img, svg, iframe, video { max-width: 100%; }
       </div>
       <div class="grid" id="catalog-grid">
         <article class="card level--lite" data-cat="classic" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Energy Drink" data-order="0" data-search="red bull energy drink red bull классический вкус классика">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" alt="Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" srcset="images/redbull-classic-360.jpg 360w, images/redbull-classic.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Red Bull Energy Drink, 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Red Bull Energy Drink</h3>
             <p class="card__hero">Классический вкус, 250 мл</p>
@@ -849,7 +854,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--strong" data-cat="classic" data-level="strong" data-price="259" data-caffeine="151" data-name="Red Bull Energy Drink" data-order="1" data-search="red bull energy drink red bull классический вкус классика">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" alt="Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Сильный</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-classic.jpg" srcset="images/redbull-classic-360.jpg 360w, images/redbull-classic.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Red Bull Energy Drink, 473 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Сильный</span></div>
           <div class="card__body">
             <h3 class="card__title">Red Bull Energy Drink</h3>
             <p class="card__hero">Классический вкус, 473 мл</p>
@@ -858,7 +863,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--extreme" data-cat="classic" data-level="extreme" data-price="179" data-caffeine="160" data-name="Monster Energy Original Green" data-order="2" data-search="monster energy original green monster energy классический вкус классика">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-original.jpg" alt="Monster Energy Original Green" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-original.jpg" srcset="images/monster-original-360.jpg 360w, images/monster-original.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Monster Energy Original Green, 500 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
           <div class="card__body">
             <h3 class="card__title">Monster Energy Original Green</h3>
             <p class="card__hero">Классический вкус, 500 мл</p>
@@ -867,7 +872,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--lite" data-cat="zero" data-level="lite" data-price="159" data-caffeine="80" data-name="Red Bull Sugarfree" data-order="3" data-search="red bull sugarfree red bull без сахара без сахара">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/redbull-sugarfree.jpg" alt="Red Bull Sugarfree" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/redbull-sugarfree.jpg" srcset="images/redbull-sugarfree-360.jpg 360w, images/redbull-sugarfree.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Red Bull Sugarfree, 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Red Bull Sugarfree</h3>
             <p class="card__hero">Без сахара, 250 мл</p>
@@ -876,7 +881,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--extreme" data-cat="zero" data-level="extreme" data-price="179" data-caffeine="160" data-name="Monster Energy Ultra" data-order="4" data-search="monster energy ultra monster energy лёгкий цитрус без сахара">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/monster-ultra-white.jpg" alt="Monster Energy Ultra" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/monster-ultra-white.jpg" srcset="images/monster-ultra-white-360.jpg 360w, images/monster-ultra-white.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Monster Energy Ultra, 500 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
           <div class="card__body">
             <h3 class="card__title">Monster Energy Ultra</h3>
             <p class="card__hero">Лёгкий цитрус, 500 мл</p>
@@ -885,7 +890,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--extreme" data-cat="zero" data-level="extreme" data-price="189" data-caffeine="160" data-name="Monster Energy Ultra Fiesta Mango" data-order="5" data-search="monster energy ultra fiesta mango monster energy манго без сахара">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/monster-ultra-fiesta.jpg" alt="Monster Energy Ultra Fiesta Mango" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-slim"/></svg><img class="media__img" src="images/monster-ultra-fiesta.jpg" srcset="images/monster-ultra-fiesta-360.jpg 360w, images/monster-ultra-fiesta.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Monster Energy Ultra Fiesta Mango, 500 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
           <div class="card__body">
             <h3 class="card__title">Monster Energy Ultra Fiesta Mango</h3>
             <p class="card__hero">Манго, 500 мл</p>
@@ -894,7 +899,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--lite" data-cat="flavor" data-level="lite" data-price="169" data-caffeine="80" data-name="Red Bull Red Edition" data-order="6" data-search="red bull red edition red bull арбуз вкусы">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-red-edition.jpg" alt="Red Bull Red Edition" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-red-edition.jpg" srcset="images/redbull-red-edition-360.jpg 360w, images/redbull-red-edition.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Red Bull Red Edition, 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Red Bull Red Edition</h3>
             <p class="card__hero">Арбуз, 250 мл</p>
@@ -903,7 +908,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--mid" data-cat="flavor" data-level="mid" data-price="219" data-caffeine="114" data-name="Red Bull Blue Edition" data-order="7" data-search="red bull blue edition red bull ирга вкусы">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-blue-edition.jpg" alt="Red Bull Blue Edition" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Средний</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/redbull-blue-edition.jpg" srcset="images/redbull-blue-edition-360.jpg 360w, images/redbull-blue-edition.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Red Bull Blue Edition, 355 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Средний</span></div>
           <div class="card__body">
             <h3 class="card__title">Red Bull Blue Edition</h3>
             <p class="card__hero">Ирга, 355 мл</p>
@@ -912,7 +917,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--extreme" data-cat="flavor" data-level="extreme" data-price="189" data-caffeine="160" data-name="Juiced Monster Mango Loco" data-order="8" data-search="juiced monster mango loco monster energy манго и фруктовые соки вкусы">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-mango-loco.jpg" alt="Juiced Monster Mango Loco" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-classic"/></svg><img class="media__img" src="images/monster-mango-loco.jpg" srcset="images/monster-mango-loco-360.jpg 360w, images/monster-mango-loco.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Банка Juiced Monster Mango Loco, 500 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
           <div class="card__body">
             <h3 class="card__title">Juiced Monster Mango Loco</h3>
             <p class="card__hero">Манго и фруктовые соки, 500 мл</p>
@@ -921,7 +926,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--lite" data-cat="box" data-level="lite" data-price="599" data-caffeine="80" data-name="Набор Red Bull Energy Drink" data-order="9" data-search="набор red bull energy drink red bull классический вкус наборы">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-classic-pack.jpg" alt="Набор Red Bull Energy Drink" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-classic-pack.jpg" srcset="images/redbull-classic-pack-360.jpg 360w, images/redbull-classic-pack.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Набор Red Bull Energy Drink, 4 × 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Набор Red Bull Energy Drink</h3>
             <p class="card__hero">Классический вкус, 4 × 250 мл</p>
@@ -930,7 +935,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--lite" data-cat="box" data-level="lite" data-price="599" data-caffeine="80" data-name="Набор Red Bull Sugarfree" data-order="10" data-search="набор red bull sugarfree red bull без сахара наборы">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-sugarfree-pack.jpg" alt="Набор Red Bull Sugarfree" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/redbull-sugarfree-pack.jpg" srcset="images/redbull-sugarfree-pack-360.jpg 360w, images/redbull-sugarfree-pack.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Набор Red Bull Sugarfree, 4 × 250 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Лайт</span></div>
           <div class="card__body">
             <h3 class="card__title">Набор Red Bull Sugarfree</h3>
             <p class="card__hero">Без сахара, 4 × 250 мл</p>
@@ -939,7 +944,7 @@ img, svg, iframe, video { max-width: 100%; }
           </div>
         </article>
         <article class="card level--extreme" data-cat="box" data-level="extreme" data-price="649" data-caffeine="160" data-name="Набор Monster Energy" data-order="11" data-search="набор monster energy monster energy классический вкус наборы">
-          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/monster-zero-sugar-pack.jpg" alt="Набор Monster Energy" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
+          <div class="card__media media"><svg class="media__can" aria-hidden="true" viewBox="0 0 100 160"><use href="#can-pack"/></svg><img class="media__img" src="images/monster-zero-sugar-pack.jpg" srcset="images/monster-zero-sugar-pack-360.jpg 360w, images/monster-zero-sugar-pack.jpg 720w" sizes="(max-width: 600px) calc(100vw - 32px), 300px" alt="Набор Monster Energy, 4 × 500 мл" width="720" height="720" loading="lazy" onerror="imgFallback(this)"><span class="card__tag tag">Экстрим</span></div>
           <div class="card__body">
             <h3 class="card__title">Набор Monster Energy</h3>
             <p class="card__hero">Классический вкус, 4 × 500 мл</p>
@@ -990,13 +995,13 @@ img, svg, iframe, video { max-width: 100%; }
       <div class="section__head"><h2 class="section__title" id="order-title">Заявка на покупку</h2><p class="section__lead">Мы позвоним, уточним время и привезём заказ охлаждённым. Оплата курьеру при получении. Напитки продаются только лицам старше 18 лет.</p></div>
       <form class="panel" data-form="order" novalidate>
         <input type="hidden" id="order-item" name="item">
-        <div class="field"><label class="field__label" for="order-name">Имя</label><input class="field__input" id="order-name" name="name" type="text" data-rule="name" placeholder="Как к вам обращаться" autocomplete="given-name"><span class="field__error" role="alert"></span></div>
-        <div class="field"><label class="field__label" for="order-email">Электронная почта</label><input class="field__input" id="order-email" name="email" type="email" data-rule="email" placeholder="name@mail.ru" autocomplete="email"><span class="field__error" role="alert"></span></div>
-        <div class="field"><label class="field__label" for="order-phone">Телефон</label><input class="field__input" id="order-phone" name="phone" type="tel" data-rule="phone" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel"><span class="field__error" role="alert"></span></div>
-        <div class="field"><label class="field__label" for="order-address">Адрес доставки</label><input class="field__input" id="order-address" name="address" type="text" data-rule="address" placeholder="Улица, дом, квартира" autocomplete="street-address"><span class="field__error" role="alert"></span></div>
+        <div class="field"><label class="field__label" for="order-name">Имя</label><input class="field__input" id="order-name" name="name" type="text" data-rule="name" placeholder="Как к вам обращаться" autocomplete="given-name"><span class="field__error"></span></div>
+        <div class="field"><label class="field__label" for="order-email">Электронная почта</label><input class="field__input" id="order-email" name="email" type="email" data-rule="email" placeholder="name@mail.ru" autocomplete="email"><span class="field__error"></span></div>
+        <div class="field"><label class="field__label" for="order-phone">Телефон</label><input class="field__input" id="order-phone" name="phone" type="tel" data-rule="phone" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel"><span class="field__error"></span></div>
+        <div class="field"><label class="field__label" for="order-address">Адрес доставки</label><input class="field__input" id="order-address" name="address" type="text" data-rule="address" placeholder="Улица, дом, квартира" autocomplete="street-address"><span class="field__error"></span></div>
         <div class="field"><label class="field__label" for="order-comment">Комментарий</label><textarea class="field__textarea" id="order-comment" name="comment" placeholder="Домофон, удобное время, текст открытки"></textarea></div>
-        <div class="check field"><label class="check"><input type="checkbox" data-rule="adult" name="adult"><span>Мне исполнилось 18 лет</span></label><span class="field__error" role="alert"></span></div>
-        <div class="check field"><label class="check"><input type="checkbox" data-rule="agree" name="agree"><span>Согласен на обработку персональных данных</span></label><span class="field__error" role="alert"></span></div>
+        <div class="check field"><label class="check"><input type="checkbox" data-rule="adult" name="adult"><span>Мне исполнилось 18 лет</span></label><span class="field__error"></span></div>
+        <div class="check field"><label class="check"><input type="checkbox" data-rule="agree" name="agree"><span>Согласен на обработку персональных данных</span></label><span class="field__error"></span></div>
         <button class="button button--block" type="submit">Отправить заявку</button>
       </form>
     </div>
@@ -1057,15 +1062,15 @@ img, svg, iframe, video { max-width: 100%; }
     <div class="section__head"><h2 class="section__title" id="gal-title">Склад, курьеры и команда</h2><p class="section__lead">Как мы храним, собираем и привозим заказы.</p></div>
     <div class="about-roles" data-reveal>
       <article class="about-role">
-        <div class="about-role__visual"><img src="images/about-warehouse.jpg" alt="Склад" loading="lazy"></div>
+        <div class="about-role__visual"><img src="images/about-warehouse.jpg" srcset="images/about-warehouse-480.jpg 480w, images/about-warehouse-800.jpg 800w, images/about-warehouse.jpg 1200w" sizes="(max-width: 820px) 100vw, 380px" alt="Вид сверху на большой складской комплекс с грузовиками у ворот погрузки" width="1200" height="800" loading="lazy"></div>
         <h3>Склад</h3><p>Храним напитки в заводской упаковке и следим за порядком ассортимента.</p>
       </article>
       <article class="about-role">
-        <div class="about-role__visual"><img src="images/about-couriers.jpg" alt="Сотрудник команды Red Bull Racing" loading="lazy"></div>
+        <div class="about-role__visual"><img src="images/about-couriers.jpg" srcset="images/about-couriers-480.jpg 480w, images/about-couriers-800.jpg 800w, images/about-couriers.jpg 1200w" sizes="(max-width: 820px) 100vw, 380px" alt="Мужчина в наушниках с микрофоном и в форменной рубашке команды Red Bull Racing" width="1200" height="800" loading="lazy"></div>
         <h3>Курьеры</h3><p>Связываются перед доставкой и привозят заказ по согласованному адресу.</p>
       </article>
       <article class="about-role">
-        <div class="about-role__visual"><img src="images/about-team.jpg" alt="Команда Red Bull Racing" loading="lazy"></div>
+        <div class="about-role__visual"><img src="images/about-team.jpg" srcset="images/about-team-480.jpg 480w, images/about-team-800.jpg 800w, images/about-team.jpg 1200w" sizes="(max-width: 820px) 100vw, 380px" alt="Четыре человека в куртках с логотипами Red Bull стоят в ряд и улыбаются" width="1200" height="800" loading="lazy"></div>
         <h3>Команда</h3><p>Помогаем с выбором вкуса, объёма и подходящего набора.</p>
       </article>
     </div>
@@ -1092,15 +1097,15 @@ img, svg, iframe, video { max-width: 100%; }
     </div>
     <form class="panel" id="feedback" data-form="feedback" novalidate>
       <h2 class="panel__title">Написать нам</h2>
-      <div class="field"><label class="field__label" for="fb-name">Имя</label><input class="field__input" id="fb-name" name="name" type="text" data-rule="name" placeholder="Как к вам обращаться" autocomplete="given-name"><span class="field__error" role="alert"></span></div>
-      <div class="field"><label class="field__label" for="fb-email">Электронная почта</label><input class="field__input" id="fb-email" name="email" type="email" data-rule="email" placeholder="name@mail.ru" autocomplete="email"><span class="field__error" role="alert"></span></div>
-      <div class="field"><label class="field__label" for="fb-phone">Телефон</label><input class="field__input" id="fb-phone" name="phone" type="tel" data-rule="phone" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel"><span class="field__error" role="alert"></span></div>
-      <div class="field"><label class="field__label" for="fb-message">Сообщение</label><textarea class="field__textarea" id="fb-message" name="message" data-rule="message" placeholder="Расскажите, для чего вам нужен заряд, и мы подскажем уровень"></textarea><span class="field__error" role="alert"></span></div>
-      <div class="check field"><label class="check"><input type="checkbox" data-rule="agree" name="agree"><span>Согласен на обработку персональных данных</span></label><span class="field__error" role="alert"></span></div>
+      <div class="field"><label class="field__label" for="fb-name">Имя</label><input class="field__input" id="fb-name" name="name" type="text" data-rule="name" placeholder="Как к вам обращаться" autocomplete="given-name"><span class="field__error"></span></div>
+      <div class="field"><label class="field__label" for="fb-email">Электронная почта</label><input class="field__input" id="fb-email" name="email" type="email" data-rule="email" placeholder="name@mail.ru" autocomplete="email"><span class="field__error"></span></div>
+      <div class="field"><label class="field__label" for="fb-phone">Телефон</label><input class="field__input" id="fb-phone" name="phone" type="tel" data-rule="phone" placeholder="+7 (900) 000-00-00" inputmode="tel" autocomplete="tel"><span class="field__error"></span></div>
+      <div class="field"><label class="field__label" for="fb-message">Сообщение</label><textarea class="field__textarea" id="fb-message" name="message" data-rule="message" placeholder="Расскажите, для чего вам нужен заряд, и мы подскажем уровень"></textarea><span class="field__error"></span></div>
+      <div class="check field"><label class="check"><input type="checkbox" data-rule="agree" name="agree"><span>Согласен на обработку персональных данных</span></label><span class="field__error"></span></div>
       <button class="button button--block" type="submit"><svg class="icon " aria-hidden="true"><use href="#i-send"/></svg>Отправить</button>
     </form>
   </div>
-  <div class="map map--interactive" id="map" aria-label="Интерактивная карта расположения">
+  <div class="map map--interactive" id="map">
     <iframe
       title="Карта: проспект Вернадского 78, Москва"
       src="https://maps.google.com/maps?q=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%92%D0%B5%D1%80%D0%BD%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B3%D0%BE%2078&t=&z=16&ie=UTF8&iwloc=&output=embed"
@@ -1118,31 +1123,31 @@ img, svg, iframe, video { max-width: 100%; }
     <div class="accordion">
         <div class="accordion__item">
           <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-0" id="faq-btn-0">Сколько кофеина можно в день?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
-          <div class="accordion__panel" id="faq-0" role="region" aria-labelledby="faq-btn-0"><div><p>Для здорового взрослого европейские рекомендации (EFSA) называют безопасной дозу до 400 мг кофеина в день из всех источников, включая кофе и чай, и до 200 мг за один приём. Беременным и кормящим советуют до 200 мг в день. Банка Red Bull на 250 мл содержит 80 мг, банка Monster на 500 мл содержит 160 мг. Если вы чувствительны к кофеину или принимаете лекарства, посоветуйтесь с врачом.</p></div></div>
+          <div class="accordion__panel" id="faq-0"><div><p>Для здорового взрослого европейские рекомендации (EFSA) называют безопасной дозу до 400 мг кофеина в день из всех источников, включая кофе и чай, и до 200 мг за один приём. Беременным и кормящим советуют до 200 мг в день. Банка Red Bull на 250 мл содержит 80 мг, банка Monster на 500 мл содержит 160 мг. Если вы чувствительны к кофеину или принимаете лекарства, посоветуйтесь с врачом.</p></div></div>
         </div>
         <div class="accordion__item">
           <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-btn-1">Можно ли энергетики детям?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
-          <div class="accordion__panel" id="faq-1" role="region" aria-labelledby="faq-btn-1"><div><p>Нет. Мы продаём напитки только совершеннолетним, и при оформлении заявки нужно подтвердить возраст. Курьер может попросить документ при доставке.</p></div></div>
+          <div class="accordion__panel" id="faq-1"><div><p>Нет. Мы продаём напитки только совершеннолетним, и при оформлении заявки нужно подтвердить возраст. Курьер может попросить документ при доставке.</p></div></div>
         </div>
         <div class="accordion__item">
           <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-btn-2">Как быстро привезёте и в чём?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
-          <div class="accordion__panel" id="faq-2" role="region" aria-labelledby="faq-btn-2"><div><p>По Москве в рабочие дни (пн, ср, пт) с 9:00 до 21:00, обычно в течение 2 часов после подтверждения. Банки едут в термосумке с хладоэлементами, поэтому приезжают холодными.</p></div></div>
+          <div class="accordion__panel" id="faq-2"><div><p>По Москве в рабочие дни (пн, ср, пт) с 9:00 до 21:00, обычно в течение 2 часов после подтверждения. Банки едут в термосумке с хладоэлементами, поэтому приезжают холодными.</p></div></div>
         </div>
         <div class="accordion__item">
           <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-btn-3">Как оплатить заказ?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
-          <div class="accordion__panel" id="faq-3" role="region" aria-labelledby="faq-btn-3"><div><p>Оплата курьеру при получении. Цена каждой позиции и упаковки указана в карточке, итоговая сумма пересчитывается при выборе количества.</p></div></div>
+          <div class="accordion__panel" id="faq-3"><div><p>Оплата курьеру при получении. Цена каждой позиции и упаковки указана в карточке, итоговая сумма пересчитывается при выборе количества.</p></div></div>
         </div>
         <div class="accordion__item">
           <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-btn-4">Чем «без сахара» отличается от классики?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
-          <div class="accordion__panel" id="faq-4" role="region" aria-labelledby="faq-btn-4"><div><p>В напитках без сахара его заменяют подсластители, поэтому в них почти нет калорий. Количество кофеина при этом от сахара не зависит, смотрите уровень заряда на карточке.</p></div></div>
+          <div class="accordion__panel" id="faq-4"><div><p>В напитках без сахара его заменяют подсластители, поэтому в них почти нет калорий. Количество кофеина при этом от сахара не зависит, смотрите уровень заряда на карточке.</p></div></div>
         </div>
         <div class="accordion__item">
           <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-5" id="faq-btn-5">Напитки оригинальные?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
-          <div class="accordion__panel" id="faq-5" role="region" aria-labelledby="faq-btn-5"><div><p>Да. Мы продаём только Red Bull и Monster Energy в заводской упаковке с указанным сроком годности.</p></div></div>
+          <div class="accordion__panel" id="faq-5"><div><p>Да. Мы продаём только Red Bull и Monster Energy в заводской упаковке с указанным сроком годности.</p></div></div>
         </div>
         <div class="accordion__item">
           <h3><button class="accordion__button" type="button" aria-expanded="false" aria-controls="faq-6" id="faq-btn-6">Что делать, если банка пришла повреждённой?<svg class="icon " aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
-          <div class="accordion__panel" id="faq-6" role="region" aria-labelledby="faq-btn-6"><div><p>Сфотографируйте банку и напишите нам в тот же день. Мы заменим её или вернём деньги, возвращать банку не нужно.</p></div></div>
+          <div class="accordion__panel" id="faq-6"><div><p>Сфотографируйте банку и напишите нам в тот же день. Мы заменим её или вернём деньги, возвращать банку не нужно.</p></div></div>
         </div>
     </div>
   </div>
@@ -1153,7 +1158,7 @@ img, svg, iframe, video { max-width: 100%; }
   <div class="wrap">
     <div class="footer__grid">
       <div class="footer__brand">
-        <a class="logo" href="#home"><img class="logo__can" src="images/logo-bulls.png" alt="" width="480" height="183">Amper</a>
+        <a class="logo" href="#home"><img class="logo__can" src="images/logo-bulls.png" srcset="images/logo-bulls-200.png 200w, images/logo-bulls.png 480w" sizes="(max-width: 560px) 80px, 100px" alt="" width="480" height="183">Amper</a>
         <p class="footer__text">Магазин энергетиков Red Bull и Monster с понятной шкалой заряда. Охлаждённая доставка по Москве.</p>
       </div>
       <div>
@@ -1189,11 +1194,11 @@ img, svg, iframe, video { max-width: 100%; }
 <button class="chat-fab" id="chat-fab" type="button" aria-label="Открыть чат" aria-expanded="false" aria-controls="chat"><svg class="icon " aria-hidden="true"><use href="#i-chat"/></svg></button>
 <section class="chat" id="chat" aria-label="Чат с помощником" hidden>
   <header class="chat__head">
-    <span class="chat__avatar"><img src="images/logo-bulls.png" alt="" width="480" height="183"></span>
+    <span class="chat__avatar"><img src="images/logo-bulls.png" srcset="images/logo-bulls-200.png 200w, images/logo-bulls.png 480w" sizes="(max-width: 560px) 80px, 100px" alt="" width="480" height="183"></span>
     <div><strong>Amper Help</strong><small>Отвечаем сразу</small></div>
     <button class="icon-button" id="chat-close" type="button" aria-label="Закрыть чат"><svg class="icon " aria-hidden="true"><use href="#i-close"/></svg></button>
   </header>
-  <div class="chat__log" id="chat-log" role="log" aria-live="polite"></div>
+  <div class="chat__log" id="chat-log" role="log"></div>
   <div class="chat__chips" id="chat-chips"></div>
   <form class="chat__form" id="chat-form">
     <label class="visually-hidden" for="chat-input">Ваше сообщение</label>
@@ -1638,7 +1643,12 @@ const PRODUCT_PHOTOS = {
   "box-sugarfree-4x250": "redbull-sugarfree-pack.jpg",
   "box-monster-4x500": "monster-zero-sugar-pack.jpg"
 };
-const photo = (i, cls = "") => `<img class="media__img ${cls}" src="images/${PRODUCT_PHOTOS[i.id] || "redbull-classic.jpg"}" alt="${i.name}" loading="lazy">`;
+const productAlt = (i) => (i.units > 1 ? `${i.name}, ${volume(i)}` : `Банка ${i.name}, ${volume(i)}`);
+const photo = (i, cls = "", sizes = "(max-width: 600px) calc(100vw - 32px), 300px") => {
+  const file = PRODUCT_PHOTOS[i.id] || "redbull-classic.jpg";
+  const base = file.replace(/\.jpg$/, "");
+  return `<img class="media__img ${cls}" src="images/${file}" srcset="images/${base}-360.jpg 360w, images/${file} 720w" sizes="${sizes}" alt="${productAlt(i)}" width="720" height="720" loading="lazy" onerror="imgFallback(this)">`;
+};
 
 /* ---------- Тема: тёмная и светлая ---------- */
 const root = document.documentElement;
@@ -1822,7 +1832,7 @@ function validate(form, only) {
   let ok = true;
   $$("[data-rule]", form).forEach((el) => {
     if (only && el !== only) return;
-    const wrap = el.closest(".field, .check");
+    const wrap = el.closest(".field");
     const res = rules[el.dataset.rule](el.value, el);
     const err = $(".field__error", wrap);
     wrap.classList.toggle("field--invalid", res !== true);
@@ -1833,6 +1843,13 @@ function validate(form, only) {
   return ok;
 }
 $$("form[data-form]").forEach((form) => {
+  /* связываем поле с сообщением об ошибке: скринридер читает его при фокусе на поле */
+  $$("[data-rule]", form).forEach((el) => {
+    const err = $(".field__error", el.closest(".field"));
+    if (!err) return;
+    err.id = `${form.dataset.form}-${el.name || el.id}-error`;
+    el.setAttribute("aria-describedby", err.id);
+  });
   $$("[data-rule=phone]", form).forEach(maskPhone);
   $$("[data-rule]", form).forEach((el) => el.addEventListener("blur", () => { if (el.value) validate(form, el); }));
   $$("[data-rule=agree], [data-rule=adult]", form).forEach((el) => el.addEventListener("change", () => validate(form, el)));
@@ -1888,7 +1905,7 @@ if (productRoot) {
     $("#p-title").textContent = item.name;
     $("#p-hero").textContent = `${cat.name}, ${item.flavor}, ${volume(item)}`;
     $("#p-desc").textContent = item.desc;
-    $("#p-main").innerHTML = `${canHTML(item)}${photo(item)}`;
+    $("#p-main").innerHTML = `${canHTML(item)}${photo(item, "", "(max-width: 1020px) 100vw, 560px")}`;
     $("#p-included").innerHTML = item.includes.map((t) => `<li>${icon("check")}<span>${t}</span></li>`).join("");
     $("#p-specs").innerHTML = [
       ["Бренд", item.brand], ["Вкус", item.flavor], ["Объём", volume(item)],
