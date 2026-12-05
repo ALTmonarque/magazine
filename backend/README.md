@@ -3,9 +3,13 @@
 Небольшой сервер на стандартной библиотеке Go (внешних пакетов нет). Он:
 
 - раздаёт сам сайт (папку проекта);
-- принимает **заявку на покупку** (`POST /api/orders`) из карточки напитка;
-- принимает **сообщение обратной связи** (`POST /api/feedback`) со страницы «Контакты»;
-- проверяет данные на сервере и сохраняет их в `backend/data/*.jsonl` (одна запись — одна строка JSON).
+- отдаёт **каталог товаров** (`GET /api/products`) и карточку товара (`GET /api/products/{id}`);
+- рассчитывает скидку и итог (`POST /api/discounts`);
+- принимает **заявку на покупку** (`POST /api/orders`) и пересчитывает сумму на сервере;
+- принимает **сообщение обратной связи** (`POST /api/feedback`);
+- сохраняет заявки и сообщения в `backend/data/*.jsonl` (одна запись — одна строка JSON).
+
+Каталог и актуальные цены загружаются из массива `ITEMS` в корневом `index.html` при каждом API-запросе. Цены не нужно отдельно копировать в Go-код. Правила скидок на упаковки остаются серверными.
 
 ## Запуск
 
@@ -30,10 +34,29 @@ go run .
 | `DATA_DIR`    | `data`       | куда сохранять заявки |
 | `ADMIN_TOKEN` | пусто        | пароль для просмотра заявок; пока не задан, просмотр отключён |
 
+## API-функции
+
+| Метод и адрес | Назначение |
+|---|---|
+| `GET /api/products` | Все товары из `index.html` |
+| `GET /api/products/redbull-250` | Один товар по ID |
+| `POST /api/discounts` | Расчёт скидки и итоговой суммы |
+| `POST /api/orders` | Проверка и сохранение заказа с повторным расчётом |
+
+Пример расчёта скидки:
+
+```bash
+curl -X POST http://localhost:8080/api/discounts -H "Content-Type: application/json" \
+  -d '{"productId":"redbull-250","edition":1,"quantity":2,"giftCard":true}'
+```
+
+Поля запроса: `productId` — ID товара из сайта, `edition` — индекс упаковки (с нуля), `quantity` — количество упаковок, `giftCard` — нужна ли подарочная упаковка.
+
 ## Проверка через curl
 
 ```bash
 curl http://localhost:8080/api/health
+curl http://localhost:8080/api/products
 
 curl -X POST http://localhost:8080/api/feedback -H "Content-Type: application/json" \
   -d '{"name":"Аня","email":"a@b.ru","phone":"+7 (900) 123-45-67","message":"Здравствуйте, вопрос по доставке","agree":true}'
@@ -41,6 +64,8 @@ curl -X POST http://localhost:8080/api/feedback -H "Content-Type: application/js
 # просмотр сохранённого (сначала запустите сервер с ADMIN_TOKEN=secret)
 curl http://localhost:8080/api/feedback -H "X-Admin-Token: secret"
 ```
+
+Для `POST /api/orders` сервер принимает `productId`, `edition`, `quantity` и `giftCard`, загружает товар и цену из `index.html`, сам определяет скидку и итог. Цена из браузера не принимается как источник истины. В ответе `201` возвращается объект `pricing` с базовой суммой, размером скидки, стоимостью подарочной упаковки и итогом.
 
 Коды ответов: `201` — сохранено, `422` — данные не прошли проверку (в теле `errors` по полям),
 `400` — не JSON, `401` — нет токена, `405` — неверный метод.
